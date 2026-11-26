@@ -11,6 +11,8 @@
 
 ## Vision
 
+Tampermonkey, turned into a social network.
+
 - Anyone could submit a patch or feature for a site, written with AI.
 - Other people could review those patches.
 - Users subscribe to different people's patches across all these sites.
