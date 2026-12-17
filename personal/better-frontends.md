@@ -1,4 +1,4 @@
-# "Better frontends" extension layer
+# Better Frontends browser
 
 ## Prior art (searched 2026-12-13)
 
@@ -23,11 +23,19 @@ Findings:
 
 ## Vision
 
-Tampermonkey, turned into a social network.
+Build our own browser. Imagine Stylish or Greasemonkey built into the browser, with a social network for sharing AI-written changes to websites.
 
 - Anyone could submit a patch or feature for a site, written with AI.
 - Other people could review those patches.
 - Users subscribe to different people's patches across all these sites.
+
+## Protected sites
+
+I want to open my email in a regular tab without wondering which extensions can read my inbox. By the time I start typing a password, an extension could already have read the page.
+
+- Mark a site as protected. The browser blocks extensions and community patches there by default, even ones with access to “all sites.”
+- From that site's controls, explicitly approve individual extensions or patches. For example, I could allow my password manager on my email site and keep everything else off.
+- Enforce the rule before any extension or patch runs. Following a creator doesn't grant their future patches access to protected sites.
 
 ## Concerns
 
