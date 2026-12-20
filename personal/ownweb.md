@@ -40,6 +40,15 @@ Build our own browser. Imagine Stylish or Greasemonkey built into the browser, w
 - Other people could review those patches.
 - Users subscribe to different people's patches across all these sites.
 
+## First build: prompt-to-patch extension (2026-12-20)
+
+Start with a fork of Tampermonkey that writes the patch for you. Describe the change you want, it generates a userscript, and the script runs right away on Chrome, Firefox, Edge and Safari.
+
+- **Fork base:** Tampermonkey isn't open source. Fork [Violentmonkey](https://github.com/violentmonkey/violentmonkey) (MIT) or [ScriptCat](https://github.com/scriptscat/scriptcat) instead. For Safari, use [Userscripts](https://github.com/quoid/userscripts) as the reference.
+- **Build and publish:** [Plasmo](https://www.plasmo.com/) builds one codebase for each browser. Its [Browser Platform Publisher](https://github.com/PlasmoHQ/bpp) GitHub Action submits to the Chrome, Firefox and Edge stores. Safari has to be packaged with Xcode and released through the App Store.
+- **"Just works" hurdle:** On Manifest V3 Chrome, userscripts need the `userScripts` API. Users have to turn on "Allow User Scripts" for the extension themselves. Onboarding should walk them through it.
+- **Mobile:** Chrome on Android doesn't run extensions, but Firefox on Android and Safari on iOS do.
+
 ## Designing for intent
 
 [Choosing Sources and Tuning Discovery Algorithms](ownweb/choosing-sources-and-tuning-discovery-algorithms.md) preserves the original December 19 prompts and design notes.
