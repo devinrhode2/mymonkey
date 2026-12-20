@@ -47,7 +47,7 @@ Start with a fork of Tampermonkey that writes the patch for you. Describe the ch
 - **Fork base:** Tampermonkey isn't open source. Fork [Violentmonkey](https://github.com/violentmonkey/violentmonkey) (MIT) or [ScriptCat](https://github.com/scriptscat/scriptcat) instead. For Safari, use [Userscripts](https://github.com/quoid/userscripts) as the reference.
 - **Build and publish:** [Plasmo](https://www.plasmo.com/) builds one codebase for each browser. Its [Browser Platform Publisher](https://github.com/PlasmoHQ/bpp) GitHub Action submits to the Chrome, Firefox and Edge stores. Safari has to be packaged with Xcode and released through the App Store.
 - **"Just works" hurdle:** On Manifest V3 Chrome, userscripts need the `userScripts` API. Users have to turn on "Allow User Scripts" for the extension themselves. Onboarding should walk them through it.
-- **Mobile:** Chrome on Android doesn't run extensions, but Firefox on Android and Safari on iOS do.
+- **Mobile:** Chrome on Android doesn't run extensions. Tell Chrome users on Android to switch to Edge, partly to push back on Google for leaving extensions out. Edge for Android has shipped extensions in stable since March 2025, and Tampermonkey was in the first set it allowed. Its store is a short, curated list, though, so our fork would have to apply to get on it. Otherwise users would have to sideload it. Firefox on Android and Safari on iOS also run extensions.
 
 ## Designing for intent
 
