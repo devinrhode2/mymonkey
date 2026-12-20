@@ -1,4 +1,6 @@
-# Better Frontends
+# OwnWeb
+
+*Formerly Better Frontends.*
 
 ## Prior art (searched 2026-12-13)
 
@@ -28,7 +30,7 @@ Further leads from the December 19 notes
 
 ## Vision (2026-12-19)
 
-Better Frontends is an open-source marketplace for both software and the algorithms people use to discover software experiences. Anyone can build a client, write a discovery algorithm or tune one for themselves.
+OwnWeb is an open-source marketplace for both software and the algorithms people use to discover software experiences. Anyone can build a client, write a discovery algorithm or tune one for themselves.
 
 For example, I could ask for a quieter YouTube homepage. One algorithm might show me patches recommended by curators I follow. Another might prioritize patches that need the fewest permissions. I could switch between them in the same client.
 
@@ -40,7 +42,7 @@ Build our own browser. Imagine Stylish or Greasemonkey built into the browser, w
 
 ## Designing for intent
 
-[Choosing Sources and Tuning Discovery Algorithms](better-frontends/choosing-sources-and-tuning-discovery-algorithms.md) preserves the original December 19 prompts and design notes.
+[Choosing Sources and Tuning Discovery Algorithms](ownweb/choosing-sources-and-tuning-discovery-algorithms.md) preserves the original December 19 prompts and design notes.
 
 > Serve the user's stated intentions, not the crowd's revealed behavior.
 
