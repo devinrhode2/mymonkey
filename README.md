@@ -4,7 +4,7 @@ A Tampermonkey-style browser extension that writes userscripts from a prompt. De
 
 The extension is the first step. The longer-term goal for mymonkey is an open-source marketplace for website patches and for the algorithms people use to discover them. Read [docs/mymonkey.md](docs/mymonkey.md) for the vision, prior art and architecture.
 
-> **Status (2026-12-20):** Idea only, with no code yet. This README is the handoff for planning and proof-of-concept (POC) work.
+> **Status (2026-12-20):** An empty [WXT](https://wxt.dev/) extension that builds for Chrome and Firefox. The prompt-to-patch loop isn't built yet. This README is the handoff for planning and proof-of-concept (POC) work.
 
 ## Proof of concept
 
@@ -26,9 +26,9 @@ The extension is the first step. The longer-term goal for mymonkey is an open-so
 ## Decisions for planning
 
 1. **Fork or build fresh?**
-   - [Violentmonkey](https://github.com/violentmonkey/violentmonkey) (MIT) and [ScriptCat](https://github.com/scriptscat/scriptcat) already handle storage, script metadata and the `GM_*` APIs. However, both have their own build systems, so they don't combine easily with [Plasmo](https://www.plasmo.com/).
-   - A new Plasmo extension built on Chrome's `userScripts` API is less code to own and gets multi-store publishing through [Browser Platform Publisher](https://github.com/PlasmoHQ/bpp).
-   - Recommendation: build a fresh Plasmo POC and borrow ideas from Violentmonkey. Fork only if we need full `GM_*` compatibility.
+   - [Violentmonkey](https://github.com/violentmonkey/violentmonkey) (MIT) and [ScriptCat](https://github.com/scriptscat/scriptcat) already handle storage, script metadata and the `GM_*` APIs. However, both have their own build systems, so they don't combine easily with [WXT](https://wxt.dev/).
+   - A new WXT extension built on the `userScripts` API is less code to own, and `wxt submit` publishes to the Chrome, Firefox and Edge stores.
+   - Decided (2026-12-20): build fresh with WXT and borrow ideas from Violentmonkey. Fork only if we need full `GM_*` compatibility. WXT replaced the original Plasmo plan because Plasmo hasn't had a release since May 2025.
 2. **Where the AI runs and who pays for it.** Options are users bringing their own API key, a hosted backend we run, or both. This decision affects privacy, onboarding friction and cost.
 3. **What the AI sees.** Options include a trimmed DOM snapshot, an element the user picks, a screenshot, or a combination. Sending the whole page is expensive and could leak private data.
 4. **How to handle broken scripts.** Sites change their markup and break selectors. Decide whether we detect the breakage and regenerate the script, or only show an error.
@@ -40,7 +40,6 @@ These come from memory and a single search, so confirm them:
 
 - **Chrome `userScripts` API:** how it currently works, including the per-extension "Allow User Scripts" toggle.
 - **Chrome Web Store rules:** that running AI-generated code through `userScripts` is allowed under its ban on remotely hosted code.
-- **Plasmo and BPP:** that both are still maintained and which stores BPP currently supports.
 - **Edge for Android:** the current curated extension list and how to apply to get on it.
 - **Prior art:** last searched on 2026-12-13. Search again, especially for Shaper and other AI-powered website modifiers.
 
@@ -48,6 +47,20 @@ These come from memory and a single search, so confirm them:
 
 - **Chrome on Android:** it doesn't run extensions. Point those users to Edge for Android, partly to push back on Google's decision, or to Firefox for Android.
 - **Safari:** it needs an Xcode wrapper and App Store release. Use [Userscripts](https://github.com/quoid/userscripts) as a reference.
+
+## Develop
+
+Uses Node 24 (pinned in `.tool-versions`) and pnpm.
+
+```sh
+pnpm install
+pnpm dev            # opens Chrome with the extension loaded and hot reload
+pnpm dev:firefox
+pnpm build          # writes .output/chrome-mv3
+pnpm compile        # type-check
+```
+
+Chrome won't run userscripts until you turn on **Allow User Scripts** on the extension's details page (`chrome://extensions`). In Firefox, the extension has to ask for the `userScripts` permission while it's running.
 
 ## Docs
 
