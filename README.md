@@ -54,4 +54,12 @@ These come from memory and a single search, so confirm them:
 - [docs/ownweb.md](docs/ownweb.md): the full OwnWeb vision, prior art, architecture, protected sites and open questions
 - [docs/choosing-sources-and-tuning-discovery-algorithms.md](docs/choosing-sources-and-tuning-discovery-algorithms.md): original prompts and design notes from 2026-12-19
 
-These docs were moved here from Devin's `devins-priorities` repo on 2026-12-20, where they were last updated in commit `7fe8810`.
+## History
+
+The git history traces how the idea changed direction. It runs from "Better frontends" (2026-11-25) to OwnWeb and then mymonkey.
+
+- The early commits were cherry-picked from Devin's `devins-priorities` repo, where the idea started. Only the parts about this project were kept.
+- Each commit message quotes the prompt Devin wrote that led to it.
+- Documents Devin shared are committed as files. For example, [docs/choosing-sources-and-tuning-discovery-algorithms.md](docs/choosing-sources-and-tuning-discovery-algorithms.md) was first committed as the pasted `idea-notes.md`.
+
+Run `git log --reverse` to read the trace. [AGENTS.md](AGENTS.md) has the commit rules that keep it going.
