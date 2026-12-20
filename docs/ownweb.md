@@ -51,7 +51,7 @@ Start with a fork of Tampermonkey that writes the patch for you. Describe the ch
 
 ## Designing for intent
 
-[Choosing Sources and Tuning Discovery Algorithms](ownweb/choosing-sources-and-tuning-discovery-algorithms.md) preserves the original December 19 prompts and design notes.
+[Choosing Sources and Tuning Discovery Algorithms](choosing-sources-and-tuning-discovery-algorithms.md) preserves the original December 19 prompts and design notes.
 
 > Serve the user's stated intentions, not the crowd's revealed behavior.
 

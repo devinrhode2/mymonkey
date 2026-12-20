@@ -1,0 +1,57 @@
+# mymonkey
+
+A Tampermonkey-style browser extension that writes userscripts from a prompt. Describe the change you want to a website, and the extension generates the patch and runs it. The goal is for it to work on every major browser.
+
+mymonkey is the working name for the first thing to build for **OwnWeb**. OwnWeb is a bigger, open-source project: a marketplace for website patches and for the algorithms people use to discover them. Read [docs/ownweb.md](docs/ownweb.md) for the vision, prior art and architecture.
+
+> **Status (2026-12-20):** Idea only, with no code yet. This README is the handoff for planning and proof-of-concept (POC) work.
+
+## Proof of concept
+
+**Goal:** show that the core loop works.
+
+1. Visit a site and describe a change, for example "hide the Shorts shelf on YouTube."
+2. Get a working userscript that runs right away.
+3. Have it still run after reloading the page or restarting the browser.
+
+**Target:** desktop Chrome first. After that, Firefox and Edge from the same codebase.
+
+**Not in the POC:** sharing, reviews, subscriptions, discovery algorithms, protected sites, mobile, Safari and a custom browser. These all come from the OwnWeb vision. Design so they can be added later, but don't build them yet.
+
+**The POC is done when:**
+- A person with no coding skills can make a real change on three popular sites in under a minute each.
+- They can turn each script off, edit it or delete it.
+- They get through the Chrome "Allow User Scripts" setup without help.
+
+## Decisions for planning
+
+1. **Fork or build fresh?**
+   - [Violentmonkey](https://github.com/violentmonkey/violentmonkey) (MIT) and [ScriptCat](https://github.com/scriptscat/scriptcat) already handle storage, script metadata and the `GM_*` APIs. However, both have their own build systems, so they don't combine easily with [Plasmo](https://www.plasmo.com/).
+   - A new Plasmo extension built on Chrome's `userScripts` API is less code to own and gets multi-store publishing through [Browser Platform Publisher](https://github.com/PlasmoHQ/bpp).
+   - Recommendation: build a fresh Plasmo POC and borrow ideas from Violentmonkey. Fork only if we need full `GM_*` compatibility.
+2. **Where the AI runs and who pays for it.** Options are users bringing their own API key, a hosted backend we run, or both. This decision affects privacy, onboarding friction and cost.
+3. **What the AI sees.** Options include a trimmed DOM snapshot, an element the user picks, a screenshot, or a combination. Sending the whole page is expensive and could leak private data.
+4. **How to handle broken scripts.** Sites change their markup and break selectors. Decide whether we detect the breakage and regenerate the script, or only show an error.
+5. **Safety of generated code.** It runs with access to the page. At minimum: limit each script to the sites it targets (`@match`), show what a script will do before turning it on, and block it on sites the user marks as sensitive, such as email and banking. This is a small version of the OwnWeb protected-sites idea.
+
+## Things to verify before building
+
+These come from memory and a single search, so confirm them:
+
+- **Chrome `userScripts` API:** how it currently works, including the per-extension "Allow User Scripts" toggle.
+- **Chrome Web Store rules:** that running AI-generated code through `userScripts` is allowed under its ban on remotely hosted code.
+- **Plasmo and BPP:** that both are still maintained and which stores BPP currently supports.
+- **Edge for Android:** the current curated extension list and how to apply to get on it.
+- **Prior art:** last searched on 2026-12-13. Search again, especially for Shaper and other AI-powered website modifiers.
+
+## Later: mobile and Safari
+
+- **Chrome on Android:** it doesn't run extensions. Point those users to Edge for Android, partly to push back on Google's decision, or to Firefox for Android.
+- **Safari:** it needs an Xcode wrapper and App Store release. Use [Userscripts](https://github.com/quoid/userscripts) as a reference.
+
+## Docs
+
+- [docs/ownweb.md](docs/ownweb.md): the full OwnWeb vision, prior art, architecture, protected sites and open questions
+- [docs/choosing-sources-and-tuning-discovery-algorithms.md](docs/choosing-sources-and-tuning-discovery-algorithms.md): original prompts and design notes from 2026-12-19
+
+These docs were moved here from Devin's `devins-priorities` repo on 2026-12-20, where they were last updated in commit `7fe8810`.
