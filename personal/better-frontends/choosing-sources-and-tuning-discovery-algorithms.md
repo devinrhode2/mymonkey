@@ -1,6 +1,6 @@
-# Better Frontends — Idea Notes
+# Choosing Sources and Tuning Discovery Algorithms
 
-*December 19, 2026*
+[Better Frontends](../better-frontends.md) · *December 19, 2026*
 
 ## Your prompts
 

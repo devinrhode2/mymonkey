@@ -40,6 +40,8 @@ Build our own browser. Imagine Stylish or Greasemonkey built into the browser, w
 
 ## Designing for intent
 
+[Choosing Sources and Tuning Discovery Algorithms](better-frontends/choosing-sources-and-tuning-discovery-algorithms.md) preserves the original December 19 prompts and design notes.
+
 > Serve the user's stated intentions, not the crowd's revealed behavior.
 
 Avoid the feedback loop where getting clicks earns more exposure, which earns more clicks. Rank by goals, trusted sources and deliberate actions like saving or rating something. Keep personal history on the device and let feeds end.
