@@ -1,6 +1,6 @@
 # Choosing Sources and Tuning Discovery Algorithms
 
-[OwnWeb](ownweb.md) · *December 19, 2026*
+[mymonkey](mymonkey.md) · *December 19, 2026*
 
 ## Your prompts
 

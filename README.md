@@ -2,7 +2,7 @@
 
 A Tampermonkey-style browser extension that writes userscripts from a prompt. Describe the change you want to a website, and the extension generates the patch and runs it. The goal is for it to work on every major browser.
 
-mymonkey is the working name for the first thing to build for **OwnWeb**. OwnWeb is a bigger, open-source project: a marketplace for website patches and for the algorithms people use to discover them. Read [docs/ownweb.md](docs/ownweb.md) for the vision, prior art and architecture.
+The extension is the first step. The longer-term goal for mymonkey is an open-source marketplace for website patches and for the algorithms people use to discover them. Read [docs/mymonkey.md](docs/mymonkey.md) for the vision, prior art and architecture.
 
 > **Status (2026-12-20):** Idea only, with no code yet. This README is the handoff for planning and proof-of-concept (POC) work.
 
@@ -16,7 +16,7 @@ mymonkey is the working name for the first thing to build for **OwnWeb**. OwnWeb
 
 **Target:** desktop Chrome first. After that, Firefox and Edge from the same codebase.
 
-**Not in the POC:** sharing, reviews, subscriptions, discovery algorithms, protected sites, mobile, Safari and a custom browser. These all come from the OwnWeb vision. Design so they can be added later, but don't build them yet.
+**Not in the POC:** sharing, reviews, subscriptions, discovery algorithms, protected sites, mobile, Safari and a custom browser. These all come from the longer-term mymonkey vision. Design so they can be added later, but don't build them yet.
 
 **The POC is done when:**
 - A person with no coding skills can make a real change on three popular sites in under a minute each.
@@ -32,7 +32,7 @@ mymonkey is the working name for the first thing to build for **OwnWeb**. OwnWeb
 2. **Where the AI runs and who pays for it.** Options are users bringing their own API key, a hosted backend we run, or both. This decision affects privacy, onboarding friction and cost.
 3. **What the AI sees.** Options include a trimmed DOM snapshot, an element the user picks, a screenshot, or a combination. Sending the whole page is expensive and could leak private data.
 4. **How to handle broken scripts.** Sites change their markup and break selectors. Decide whether we detect the breakage and regenerate the script, or only show an error.
-5. **Safety of generated code.** It runs with access to the page. At minimum: limit each script to the sites it targets (`@match`), show what a script will do before turning it on, and block it on sites the user marks as sensitive, such as email and banking. This is a small version of the OwnWeb protected-sites idea.
+5. **Safety of generated code.** It runs with access to the page. At minimum: limit each script to the sites it targets (`@match`), show what a script will do before turning it on, and block it on sites the user marks as sensitive, such as email and banking. This is a small version of the protected-sites idea in [docs/mymonkey.md](docs/mymonkey.md#protected-sites).
 
 ## Things to verify before building
 
@@ -51,7 +51,7 @@ These come from memory and a single search, so confirm them:
 
 ## Docs
 
-- [docs/ownweb.md](docs/ownweb.md): the full OwnWeb vision, prior art, architecture, protected sites and open questions
+- [docs/mymonkey.md](docs/mymonkey.md): the full mymonkey vision, prior art, architecture, protected sites and open questions
 - [docs/choosing-sources-and-tuning-discovery-algorithms.md](docs/choosing-sources-and-tuning-discovery-algorithms.md): original prompts and design notes from 2026-12-19
 
 ## History

@@ -1,6 +1,6 @@
-# OwnWeb
+# mymonkey
 
-*Formerly Better Frontends.*
+*Formerly OwnWeb, and before that Better Frontends.*
 
 ## Prior art (searched 2026-12-13)
 
@@ -30,7 +30,7 @@ Further leads from the December 19 notes
 
 ## Vision (2026-12-19)
 
-OwnWeb is an open-source marketplace for both software and the algorithms people use to discover software experiences. Anyone can build a client, write a discovery algorithm or tune one for themselves.
+mymonkey is an open-source marketplace for both software and the algorithms people use to discover software experiences. Anyone can build a client, write a discovery algorithm or tune one for themselves.
 
 For example, I could ask for a quieter YouTube homepage. One algorithm might show me patches recommended by curators I follow. Another might prioritize patches that need the fewest permissions. I could switch between them in the same client.
 
