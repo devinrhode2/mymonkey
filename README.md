@@ -50,7 +50,7 @@ These come from memory and a single search, so confirm them:
 
 ## Develop
 
-Uses Node 24 (pinned in `.tool-versions`) and pnpm.
+Uses the latest Node LTS, 26 (pinned in `.tool-versions`), and pnpm.
 
 ```sh
 pnpm install
