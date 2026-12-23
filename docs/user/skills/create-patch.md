@@ -62,8 +62,9 @@ Write patches that work in the bookmarklet unless the person says they use the e
 ## How to write it
 
 - **Plain JavaScript only.** No imports, build steps or libraries. Wrap the code in `(() => { ... })();`.
-- **Safe to run twice.** The person may click the bookmark again on the same page. Check whether your change is already there before adding it, and mark anything you add with a `data-mymonkey` attribute so you can find it.
-- **Pages change after they load.** Sites like YouTube, X and Gmail swap content in without reloading. If your change has to survive that, reapply it from a `MutationObserver`, and keep the callback cheap.
+- **Start right away.** The patch may run long after the page loaded, so don't wait for `DOMContentLoaded` or `load`.
+- **The elements may not exist yet.** Many sites, like YouTube, X and Gmail, keep adding content after the page loads, and swap it out without reloading. Never assume what you're changing is already there. Apply the change now, then again whenever the page changes, from a `MutationObserver` on `document.body` with `childList: true, subtree: true`. Keep the callback cheap.
+- **Safe to run twice.** The person may click the bookmark again on the same page, and your observer will run your code many times. Check whether your change is already there before adding it, and mark anything you add with a `data-mymonkey` attribute so you can find it.
 - **Prefer CSS.** To hide or restyle something, add a `<style>` element instead of deleting or editing elements. It's faster and survives the page redrawing itself.
 - **Choose selectors that last.** Prefer `id`, `role`, `aria-label`, `data-testid`, `href` patterns and element names over generated class names like `.css-1x2y3z`. Add a comment on the selector most likely to break when the site changes.
 - **Keep it short.** Comments say why, not what.
