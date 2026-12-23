@@ -153,7 +153,6 @@
         <a href="docs/user/skills/create-patch.md">The instructions mymonkey gives your AI</a> ·
         <a href="https://github.com/devinrhode2/mymonkey">Source on GitHub</a>
       </p>
-      <!-- __ANALYTICS_NOTE__ -->
     </main>
     <script>
       // The dragged link's text becomes the bookmark's name.
@@ -162,20 +161,6 @@
       customName.addEventListener('input', () => {
         customLink.textContent = customName.value.trim() || 'mymonkey';
       });
-
-      // Count which choice people drag, to learn which icons are popular.
-      // Only the choice's label is sent, never a custom name. This page is
-      // the only place with analytics; mymonkey itself has none.
-      for (const link of document.querySelectorAll('a.bookmarklet')) {
-        link.addEventListener('dragstart', () => {
-          window.goatcounter?.count?.({
-            path: `bookmarklet-drag/${link.dataset.choice}`,
-            title: `Dragged ${link.dataset.choice}`,
-            event: true,
-          });
-        });
-      }
     </script>
-    <!-- __ANALYTICS__ -->
   </body>
 </html>
