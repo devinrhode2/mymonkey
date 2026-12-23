@@ -25,7 +25,7 @@ function pagesFiles(): Plugin {
     generateBundle() {
       const href = bookmarkletHref().replace(/&/g, '&amp;').replace(/"/g, '&quot;');
       const files: Record<string, string> = {
-        'index.html': readFileSync('bookmarklet/install.html', 'utf8').replace('__BOOKMARKLET_HREF__', href),
+        'index.html': readFileSync('bookmarklet/install.html', 'utf8').replaceAll('__BOOKMARKLET_HREF__', href),
         'logo.svg': readFileSync('assets/logo.svg', 'utf8'),
         'docs/user/skills/create-patch.md': readFileSync('docs/user/skills/create-patch.md', 'utf8'),
         // Serve files as they are, without Jekyll.
