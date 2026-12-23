@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Install mymonkey</title>
+    <link rel="icon" href="logo.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fffaf3;
+        --fg: #1d1d1f;
+        --muted: #6e6e73;
+        --card: #ffffff;
+        --line: #eadfcf;
+        --accent: #b8621f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #19171a;
+          --fg: #f2f2f4;
+          --muted: #a1a1a8;
+          --card: #232026;
+          --line: #3a343d;
+          --accent: #e08a43;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 40px 16px 64px;
+      }
+      header {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      header img {
+        width: 72px;
+        height: 72px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 32px;
+      }
+      header p {
+        margin: 4px 0 0;
+        color: var(--muted);
+      }
+      section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 4px 20px 16px;
+        margin-top: 24px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      .bookmarklet {
+        display: inline-block;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: grab;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      a {
+        color: var(--accent);
+      }
+      code {
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="logo.svg" alt="" />
+        <div>
+          <h1>mymonkey</h1>
+          <p>Change any website by describing what you want to your own AI.</p>
+        </div>
+      </header>
+
+      <section>
+        <h2>Bookmarklet</h2>
+        <p>Drag this button to your bookmarks bar:</p>
+        <p><a class="bookmarklet" href="__BOOKMARKLET_HREF__">mymonkey</a></p>
+        <ol>
+          <li>Go to the site you want to change and click the <strong>mymonkey</strong> bookmark.</li>
+          <li>Click <strong>Copy instructions</strong>, paste them into any AI chat, and describe the change you want.</li>
+          <li>Paste the code it writes back into mymonkey, then click <strong>Try it</strong> and <strong>Save</strong>.</li>
+        </ol>
+        <p class="muted">
+          Patches are saved in that site's storage in your browser. One you mark to run automatically runs each time you
+          click the bookmark on that site. Some sites block bookmarklets, and patches can't run before you click.
+        </p>
+      </section>
+
+      <section>
+        <h2>Browser extensions</h2>
+        <p>Chrome, Firefox and Edge extensions are coming soon. They'll run your patches on their own, on every page.</p>
+      </section>
+
+      <p class="muted">
+        <a href="docs/user/skills/create-patch.md">The instructions mymonkey gives your AI</a> ·
+        <a href="https://github.com/devinrhode2/mymonkey">Source on GitHub</a>
+      </p>
+    </main>
+  </body>
+</html>

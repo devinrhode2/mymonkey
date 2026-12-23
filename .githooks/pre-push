@@ -10,3 +10,4 @@ fi
 
 pnpm compile
 pnpm build
+pnpm build:bookmarklet
