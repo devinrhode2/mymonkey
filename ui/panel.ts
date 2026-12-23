@@ -132,6 +132,28 @@ export function mountPanel(options: PanelOptions): Panel {
     return instructions;
   };
 
+  // Shown next to the code box once the user comes back from their AI.
+  const publishNotice = h('p', {
+    className: 'notice',
+    hidden: true,
+    textContent: "🔒 mymonkey won't publish this script's source anywhere without your explicit action.",
+  });
+  let waitingForReturn = false;
+  function showNoticeOnReturn() {
+    if (waitingForReturn || !publishNotice.hidden) return;
+    waitingForReturn = true;
+    const onReturn = () => {
+      if (document.visibilityState !== 'visible') return;
+      publishNotice.hidden = false;
+      waitingForReturn = false;
+      document.removeEventListener('visibilitychange', onReturn);
+      window.removeEventListener('focus', onReturn);
+    };
+    // Another tab hides this one; another window only takes focus.
+    document.addEventListener('visibilitychange', onReturn);
+    window.addEventListener('focus', onReturn);
+  }
+
   const copyButton = h('button', { type: 'button', className: 'primary', textContent: 'Copy instructions' });
   const details = h('details', {}, h('summary', { textContent: 'Show instructions' }), instructionsText);
   details.addEventListener('toggle', () => {
@@ -143,6 +165,7 @@ export function mountPanel(options: PanelOptions): Panel {
       const prompt = `${text}\n\n---\n\nThe page I want to change: ${pageAddress()}\n\nThe change I want: `;
       if (await copyText(prompt, root)) {
         setStatus('Copied. Paste it into your AI chat and finish the last line.', 'ok');
+        showNoticeOnReturn();
       } else {
         details.open = true;
         setStatus("Couldn't copy here. Select the instructions below and copy them yourself.", 'error');
@@ -223,7 +246,7 @@ export function mountPanel(options: PanelOptions): Panel {
         h('div', { className: 'actions' }, copyButton),
         details,
       ),
-      h('li', {}, 'Paste the code it writes back here.', code),
+      h('li', {}, 'Paste the code it writes back here.', code, publishNotice),
     ),
     h('label', {}, autoRunNew, options.autoRunLabel),
     h('div', { className: 'actions' }, tryButton, saveButton),

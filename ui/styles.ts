@@ -157,6 +157,7 @@ input[type="checkbox"] { margin-top: 3px; accent-color: var(--accent); }
 .status.ok { color: var(--ok); }
 .status.error { color: var(--err); }
 .muted { color: var(--muted); }
+.notice { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 ul { list-style: none; padding: 0; margin: 0; }
 .patch { border-top: 1px solid var(--line); padding: 8px 0; }
 .patch:first-child { border-top: none; }
