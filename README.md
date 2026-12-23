@@ -1,10 +1,12 @@
 # mymonkey
 
-A Tampermonkey-style browser extension that writes userscripts from a prompt. Describe the change you want to a website, and the extension generates the patch and runs it. The goal is for it to work on every major browser.
+**Install:** [Bookmarklet](https://devinrhode2.github.io/mymonkey/) · Chrome extension (coming soon) · Firefox add-on (coming soon) · Edge add-on (coming soon)
+
+Greasemonkey and Tampermonkey for the AI era. Describe the change you want to a website, your AI writes the patch, and mymonkey runs it. A patch is a userscript: JavaScript with standard Greasemonkey metadata at the top that says where and when it runs. To make one, mymonkey gives you [instructions to paste into any AI](docs/user/skills/create-patch.md). The goal is for it to work on every major browser.
 
 The extension is the first step. The longer-term goal for mymonkey is an open-source marketplace for website patches and for the algorithms people use to discover them. Read [docs/mymonkey.md](docs/mymonkey.md) for the vision, prior art and architecture.
 
-> **Status (2026-12-20):** An empty [WXT](https://wxt.dev/) extension that builds for Chrome and Firefox. The prompt-to-patch loop isn't built yet. This README is the handoff for planning and proof-of-concept (POC) work.
+> **Status (2026-12-23):** The bookmarklet works: paste create-patch instructions into your AI, paste its code back, and save patches that can run each time you click the bookmark. The [WXT](https://wxt.dev/) extension builds for Chrome and Firefox but doesn't do anything yet. This README is the handoff for planning and proof-of-concept (POC) work.
 
 ## Proof of concept
 
@@ -30,6 +32,7 @@ The extension is the first step. The longer-term goal for mymonkey is an open-so
    - A new WXT extension built on the `userScripts` API is less code to own, and `wxt submit` publishes to the Chrome, Firefox and Edge stores.
    - Decided (2026-12-20): build fresh with WXT and borrow ideas from Violentmonkey. Fork only if we need full `GM_*` compatibility. WXT replaced the original Plasmo plan because Plasmo hasn't had a release since May 2025.
 2. **Where the AI runs and who pays for it.** Options are users bringing their own API key, a hosted backend we run, or both. This decision affects privacy, onboarding friction and cost.
+   - For now (2026-12-23): users bring their own AI by copy and paste. mymonkey gives them [create-patch instructions](docs/user/skills/create-patch.md) to paste into any AI, and they paste its code back. That costs us nothing and sends nothing anywhere the user didn't choose.
 3. **What the AI sees.** Options include a trimmed DOM snapshot, an element the user picks, a screenshot, or a combination. Sending the whole page is expensive and could leak private data.
 4. **How to handle broken scripts.** Sites change their markup and break selectors. Decide whether we detect the breakage and regenerate the script, or only show an error.
 5. **Safety of generated code.** It runs with access to the page. At minimum: limit each script to the sites it targets (`@match`), show what a script will do before turning it on, and block it on sites the user marks as sensitive, such as email and banking. This is a small version of the protected-sites idea in [docs/mymonkey.md](docs/mymonkey.md#protected-sites).
@@ -52,18 +55,28 @@ These come from memory and a single search, so confirm them:
 
 Uses the latest Node LTS, 26 (pinned in `.tool-versions`), and pnpm.
 
+There are two builds that share `core/` (patch metadata, URL matching, running) and `ui/` (the panel):
+
+- **basic-vanilla** (`bookmarklet/`): one script the bookmarklet loads into any page. Plain web APIs only, with patches saved in the site's `localStorage`.
+- **enriched** (`entrypoints/`): the browser extension, with access to extension APIs like `userScripts`.
+
 ```sh
 pnpm install
-pnpm dev            # opens Chrome with the extension loaded and hot reload
+pnpm dev                 # opens Chrome with the extension loaded and hot reload
 pnpm dev:firefox
-pnpm build          # writes .output/chrome-mv3
-pnpm compile        # type-check
+pnpm build               # writes .output/chrome-mv3
+pnpm build:bookmarklet   # writes the bookmarklet's site to .output/pages
+pnpm deploy:pages        # publishes .output/pages to GitHub Pages (run on main)
+pnpm compile             # type-check
 ```
+
+To try the bookmarklet locally, build with `MYMONKEY_PAGES_URL=http://localhost:8765/ pnpm build:bookmarklet`, serve `.output/pages` on that port, and open it.
 
 Chrome won't run userscripts until you turn on **Allow User Scripts** on the extension's details page (`chrome://extensions`). In Firefox, the extension has to ask for the `userScripts` permission while it's running.
 
 ## Docs
 
+- [docs/user/skills/create-patch.md](docs/user/skills/create-patch.md): how to create a patch, written for any AI to follow
 - [docs/mymonkey.md](docs/mymonkey.md): the full mymonkey vision, prior art, architecture, protected sites and open questions
 - [docs/choosing-sources-and-tuning-discovery-algorithms.md](docs/choosing-sources-and-tuning-discovery-algorithms.md): original prompts and design notes from 2026-12-19
 
