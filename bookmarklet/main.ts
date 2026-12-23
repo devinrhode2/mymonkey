@@ -3,8 +3,9 @@
 // enriched build, with extension APIs.
 //
 // Clicking the bookmarklet the first time on a page runs the patches set
-// to auto-run here, then opens the panel. Clicking it again toggles the
-// panel.
+// to auto-run here behind a spinner, then minimizes to a tiny tab at the
+// edge. With none to run, it opens the panel. Clicking it again toggles
+// the panel.
 /// <reference types="vite/client" />
 import bundledInstructions from '../docs/user/skills/create-patch.md?raw';
 import { patchMatchesUrl } from '../core/match.ts';
@@ -39,22 +40,35 @@ async function loadInstructions(): Promise<string> {
   return bundledInstructions;
 }
 
-function start() {
+/** Keep the spinner up at least this long, so it reads as a step, not a flicker. */
+const MIN_SPINNER_MS = 250;
+
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Resolves after the browser has painted, so the spinner shows before patches block the page. */
+const nextPaint = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+/**
+ * Patches are written for a loaded page (document-idle). If the bookmark
+ * was clicked while the page was still loading, wait for it, up to 3s.
+ */
+function pageLoaded(): Promise<void> {
+  if (document.readyState === 'complete') return Promise.resolve();
+  return new Promise((resolve) => {
+    addEventListener('load', () => resolve(), { once: true });
+    setTimeout(resolve, 3000);
+  });
+}
+
+const countPatches = (n: number) => (n === 1 ? '1 patch' : `${n} patches`);
+
+async function start() {
   if (window.__mymonkey) {
     window.__mymonkey.toggle();
     return;
   }
 
   const store = localStoragePatchStore;
-  const ran: string[] = [];
-  const failed: string[] = [];
-  for (const patch of store.list()) {
-    if (!patch.autoRun || !patchMatchesUrl(parseMetadata(patch.code), location.href)) continue;
-    const result = runPatch(patch.code);
-    if (result.ok) ran.push(patch.name);
-    else failed.push(`"${patch.name}": ${result.error}`);
-  }
-
   const panel = mountPanel({
     store,
     loadInstructions,
@@ -63,8 +77,36 @@ function start() {
   });
   window.__mymonkey = panel;
 
-  if (failed.length) panel.setStatus(`Couldn't run ${failed.join(' ')}`, 'error');
-  else if (ran.length) panel.setStatus(`Ran ${ran.length === 1 ? '1 patch' : `${ran.length} patches`}: ${ran.join(', ')}.`, 'ok');
+  const autoRuns = store
+    .list()
+    .filter((patch) => patch.autoRun && patchMatchesUrl(parseMetadata(patch.code), location.href));
+  if (autoRuns.length === 0) {
+    panel.show();
+    return;
+  }
+
+  // Run the auto-run patches behind a spinner, then get out of the way.
+  panel.showRunning(`Running ${countPatches(autoRuns.length)}…`);
+  const started = performance.now();
+  await nextPaint();
+  await pageLoaded();
+
+  const ran: string[] = [];
+  const failed: string[] = [];
+  for (const patch of autoRuns) {
+    const result = runPatch(patch.code);
+    if (result.ok) ran.push(patch.name);
+    else failed.push(`"${patch.name}": ${result.error}`);
+  }
+
+  await delay(MIN_SPINNER_MS - (performance.now() - started));
+  if (failed.length) {
+    panel.setStatus(`Couldn't run ${failed.join(' ')}`, 'error');
+    panel.minimize(`${countPatches(failed.length)} failed. Open for details.`, 'error');
+  } else {
+    panel.setStatus(`Ran ${countPatches(ran.length)}: ${ran.join(', ')}.`, 'ok');
+    panel.minimize(`Ran ${countPatches(ran.length)}`, 'ok');
+  }
 }
 
-start();
+void start();
