@@ -45,8 +45,16 @@ const MIN_SPINNER_MS = 250;
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Resolves after the browser has painted, so the spinner shows before patches block the page. */
-const nextPaint = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+/**
+ * Resolves after the browser has painted, so the spinner shows before
+ * patches block the page. Background tabs don't paint, so give up after
+ * 100ms rather than waiting forever.
+ */
+const nextPaint = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve, 0));
+    setTimeout(resolve, 100);
+  });
 
 /**
  * Patches are written for a loaded page (document-idle). If the bookmark
