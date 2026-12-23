@@ -73,27 +73,6 @@
         text-decoration: none;
         cursor: grab;
       }
-      .choices {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-      .custom {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px;
-      }
-      .custom input {
-        font: inherit;
-        color: inherit;
-        background: var(--bg);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 8px 10px;
-        width: 12em;
-        max-width: 100%;
-      }
       .muted {
         color: var(--muted);
       }
@@ -117,22 +96,8 @@
 
       <section>
         <h2>Bookmarklet</h2>
-        <p>
-          Pick one and drag it to your bookmarks bar. Browsers don't show icons for bookmarklets, so the emoji stands in
-          for one.
-        </p>
-        <p class="choices">
-          <a class="bookmarklet" href="javascript:(()%20%3D%3E%20%7Bconst%20script%20%3D%20document.createElement('script')%3Bscript.src%20%3D%20'https%3A%2F%2Fdevinrhode2.github.io%2Fmymonkey%2Fmymonkey.js%3Ft%3D'%20%2B%20Date.now()%3Bscript.onerror%20%3D%20()%20%3D%3E%20alert(%22mymonkey%20couldn't%20load%20on%20this%20site.%20Its%20security%20settings%20may%20block%20outside%20scripts.%22)%3Bdocument.documentElement.append(script)%3B%7D)()%3B" data-choice="monkey">🐒 mymonkey</a>
-          <a class="bookmarklet" href="javascript:(()%20%3D%3E%20%7Bconst%20script%20%3D%20document.createElement('script')%3Bscript.src%20%3D%20'https%3A%2F%2Fdevinrhode2.github.io%2Fmymonkey%2Fmymonkey.js%3Ft%3D'%20%2B%20Date.now()%3Bscript.onerror%20%3D%20()%20%3D%3E%20alert(%22mymonkey%20couldn't%20load%20on%20this%20site.%20Its%20security%20settings%20may%20block%20outside%20scripts.%22)%3Bdocument.documentElement.append(script)%3B%7D)()%3B" data-choice="monkey-face">🐵 mymonkey</a>
-          <a class="bookmarklet" href="javascript:(()%20%3D%3E%20%7Bconst%20script%20%3D%20document.createElement('script')%3Bscript.src%20%3D%20'https%3A%2F%2Fdevinrhode2.github.io%2Fmymonkey%2Fmymonkey.js%3Ft%3D'%20%2B%20Date.now()%3Bscript.onerror%20%3D%20()%20%3D%3E%20alert(%22mymonkey%20couldn't%20load%20on%20this%20site.%20Its%20security%20settings%20may%20block%20outside%20scripts.%22)%3Bdocument.documentElement.append(script)%3B%7D)()%3B" data-choice="see-no-evil">🙈 mymonkey</a>
-          <a class="bookmarklet" href="javascript:(()%20%3D%3E%20%7Bconst%20script%20%3D%20document.createElement('script')%3Bscript.src%20%3D%20'https%3A%2F%2Fdevinrhode2.github.io%2Fmymonkey%2Fmymonkey.js%3Ft%3D'%20%2B%20Date.now()%3Bscript.onerror%20%3D%20()%20%3D%3E%20alert(%22mymonkey%20couldn't%20load%20on%20this%20site.%20Its%20security%20settings%20may%20block%20outside%20scripts.%22)%3Bdocument.documentElement.append(script)%3B%7D)()%3B" data-choice="banana">🍌 mymonkey</a>
-          <a class="bookmarklet" href="javascript:(()%20%3D%3E%20%7Bconst%20script%20%3D%20document.createElement('script')%3Bscript.src%20%3D%20'https%3A%2F%2Fdevinrhode2.github.io%2Fmymonkey%2Fmymonkey.js%3Ft%3D'%20%2B%20Date.now()%3Bscript.onerror%20%3D%20()%20%3D%3E%20alert(%22mymonkey%20couldn't%20load%20on%20this%20site.%20Its%20security%20settings%20may%20block%20outside%20scripts.%22)%3Bdocument.documentElement.append(script)%3B%7D)()%3B" data-choice="bandage">🩹 mymonkey</a>
-        </p>
-        <p class="custom">
-          <label for="custom-name">Or name your own:</label>
-          <input id="custom-name" maxlength="40" value="✨ mymonkey" autocomplete="off" />
-          <a class="bookmarklet" id="custom-link" href="javascript:(()%20%3D%3E%20%7Bconst%20script%20%3D%20document.createElement('script')%3Bscript.src%20%3D%20'https%3A%2F%2Fdevinrhode2.github.io%2Fmymonkey%2Fmymonkey.js%3Ft%3D'%20%2B%20Date.now()%3Bscript.onerror%20%3D%20()%20%3D%3E%20alert(%22mymonkey%20couldn't%20load%20on%20this%20site.%20Its%20security%20settings%20may%20block%20outside%20scripts.%22)%3Bdocument.documentElement.append(script)%3B%7D)()%3B" data-choice="custom">✨ mymonkey</a>
-        </p>
+        <p>Drag this button to your bookmarks bar:</p>
+        <p><a class="bookmarklet" href="javascript:(()%20%3D%3E%20%7Bconst%20script%20%3D%20document.createElement('script')%3Bscript.src%20%3D%20'https%3A%2F%2Fdevinrhode2.github.io%2Fmymonkey%2Fmymonkey.js%3Ft%3D'%20%2B%20Date.now()%3Bscript.onerror%20%3D%20()%20%3D%3E%20alert(%22mymonkey%20couldn't%20load%20on%20this%20site.%20Its%20security%20settings%20may%20block%20outside%20scripts.%22)%3Bdocument.documentElement.append(script)%3B%7D)()%3B">mymonkey</a></p>
         <ol>
           <li>Go to the site you want to change and click the <strong>mymonkey</strong> bookmark.</li>
           <li>Click <strong>Copy instructions</strong>, paste them into any AI chat, and describe the change you want.</li>
@@ -154,13 +119,5 @@
         <a href="https://github.com/devinrhode2/mymonkey">Source on GitHub</a>
       </p>
     </main>
-    <script>
-      // The dragged link's text becomes the bookmark's name.
-      const customName = document.getElementById('custom-name');
-      const customLink = document.getElementById('custom-link');
-      customName.addEventListener('input', () => {
-        customLink.textContent = customName.value.trim() || 'mymonkey';
-      });
-    </script>
   </body>
 </html>
