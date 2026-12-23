@@ -1,0 +1,110 @@
+// Styles for the panel. They live in its shadow root, so the page's CSS
+// can't reach them and they can't reach the page.
+export const panelStyles = `
+:host {
+  all: initial;
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2147483647;
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #d9d9de;
+  --field: #f5f5f7;
+  --accent: #b8621f;
+  --accent-fg: #ffffff;
+  --ok: #1f7a3a;
+  --err: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :host {
+    --bg: #1f1f22;
+    --fg: #f2f2f4;
+    --muted: #a1a1a8;
+    --line: #3a3a40;
+    --field: #2a2a2e;
+    --accent: #e08a43;
+    --accent-fg: #1f1f22;
+    --ok: #6fcf8a;
+    --err: #ff8a80;
+  }
+}
+.panel {
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 12px 16px 16px;
+}
+.panel[hidden] { display: none; }
+* { box-sizing: border-box; }
+header { display: flex; align-items: center; justify-content: space-between; }
+header strong { font-size: 16px; }
+h2 { font-size: 13px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+p, ol { margin: 6px 0; }
+ol { padding-left: 20px; }
+li { margin: 8px 0; }
+button {
+  font: inherit;
+  color: var(--fg);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+button.link { background: none; border: none; padding: 2px 6px; color: var(--muted); }
+button:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.close { font-size: 20px; line-height: 1; }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  margin-top: 6px;
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--fg);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  resize: vertical;
+}
+details { margin-top: 6px; }
+summary { cursor: pointer; color: var(--muted); }
+pre {
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--field);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 6px 0 0;
+}
+label { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0; }
+input[type="checkbox"] { margin-top: 3px; accent-color: var(--accent); }
+.actions { display: flex; gap: 8px; justify-content: flex-end; }
+.status { min-height: 0; margin: 6px 0 0; }
+.status:empty { display: none; }
+.status.ok { color: var(--ok); }
+.status.error { color: var(--err); }
+.muted { color: var(--muted); }
+ul { list-style: none; padding: 0; margin: 0; }
+.patch { border-top: 1px solid var(--line); padding: 8px 0; }
+.patch:first-child { border-top: none; }
+.patch-name { font-weight: 600; overflow-wrap: anywhere; }
+.patch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.patch-row label { margin: 0; flex: 1; }
+`;
