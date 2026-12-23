@@ -3,8 +3,8 @@
 :host {
   all: initial;
   position: fixed;
-  top: 16px;
-  right: 16px;
+  top: 0;
+  right: 0;
   z-index: 2147483647;
   color-scheme: light dark;
   --bg: #ffffff;
@@ -30,7 +30,11 @@
     --err: #ff8a80;
   }
 }
+[hidden] { display: none !important; }
 .panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
   box-sizing: border-box;
   width: min(380px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
@@ -43,8 +47,60 @@
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   padding: 12px 16px 16px;
 }
-.panel[hidden] { display: none; }
 * { box-sizing: border-box; }
+
+/*
+  The minimized tab: only a 6px strip shows at the right edge. Hovering
+  slowly slides the rest out; clicking opens the panel. While patches
+  run it stays out, with a spinner.
+*/
+.tab {
+  position: fixed;
+  top: 40%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 280px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--accent);
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  transform: translateX(calc(100% - 6px));
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* A wider, invisible hover area, since 6px is hard to hit. */
+.tab::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: -18px;
+  width: 18px;
+}
+.tab:hover, .tab:focus-visible, .tab.out { transform: translateX(0); }
+.tab.error { border-left-color: var(--err); }
+.tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: mymonkey-spin 0.8s linear infinite;
+}
+@keyframes mymonkey-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .tab { transition: none; }
+  .spinner { animation-duration: 2s; }
+}
 header { display: flex; align-items: center; justify-content: space-between; }
 header strong { font-size: 16px; }
 h2 { font-size: 13px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
@@ -100,21 +156,22 @@ input[type="checkbox"] { margin-top: 3px; accent-color: var(--accent); }
 .status.ok { color: var(--ok); }
 .status.error { color: var(--err); }
 .muted { color: var(--muted); }
+.notice { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 ul { list-style: none; padding: 0; margin: 0; }
 .patch { border-top: 1px solid var(--line); padding: 8px 0; }
 .patch:first-child { border-top: none; }
 .patch-name { font-weight: 600; overflow-wrap: anywhere; }
 .patch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .patch-row label { margin: 0; flex: 1; }
-`;function u(e,t={},...n){let r=document.createElement(e);return Object.assign(r,t),r.append(...n),r}function d(){return location.origin+location.pathname}async function f(e,t){try{return await navigator.clipboard.writeText(e),!0}catch{let n=u(`textarea`,{value:e});t.append(n),n.select();let r=document.execCommand(`copy`);return n.remove(),r}}function p(e){let t=u(`div`,{id:`mymonkey-root`}),n=t.attachShadow({mode:`open`});n.append(u(`style`,{textContent:l}));let r=u(`p`,{className:`status`,role:`status`}),a=(e,t)=>{r.textContent=e,r.className=`status${t?` ${t}`:``}`},c=u(`ul`),p=u(`p`,{className:`muted`,textContent:`None yet. Create one below.`});function m(){let t=e.store.list();p.hidden=t.length>0,c.replaceChildren(...t.map(t=>{let n=i(o(t.code),location.href),r=u(`input`,{type:`checkbox`,checked:t.autoRun});r.addEventListener(`change`,()=>{try{e.store.save({...t,autoRun:r.checked}),m()}catch(e){a(`Couldn't save: ${String(e)}`,`error`)}});let s=u(`button`,{type:`button`,textContent:`Run`});s.addEventListener(`click`,()=>w(e.run(t.code),`Ran "${t.name}".`));let c=u(`button`,{type:`button`,className:`link`,textContent:`Delete`});return c.addEventListener(`click`,()=>{confirm(`Delete "${t.name}"?`)&&(e.store.remove(t.id),m(),a(`Deleted "${t.name}".`))}),u(`li`,{className:`patch`},u(`div`,{className:`patch-name`,textContent:t.name}),n?``:u(`div`,{className:`muted`,textContent:`Doesn't match this page, so it won't auto-run here.`}),u(`div`,{className:`patch-row`},u(`label`,{},r,`Auto-run`),s,c))}))}let h=u(`pre`,{textContent:`Loading…`}),g,_=()=>(g??(g=e.loadInstructions().then(e=>(h.textContent=e,e),e=>{throw g=void 0,e})),g),v=u(`button`,{type:`button`,className:`primary`,textContent:`Copy instructions`}),y=u(`details`,{},u(`summary`,{textContent:`Show instructions`}),h);y.addEventListener(`toggle`,()=>{y.open&&_().catch(()=>h.textContent=`Couldn't load the instructions.`)}),v.addEventListener(`click`,async()=>{try{await f(`${await _()}
+`;function u(e,t={},...n){let r=document.createElement(e);return Object.assign(r,t),r.append(...n),r}function d(){return location.origin+location.pathname}async function f(e,t){try{return await navigator.clipboard.writeText(e),!0}catch{let n=u(`textarea`,{value:e});t.append(n),n.select();let r=document.execCommand(`copy`);return n.remove(),r}}function p(e){let t=u(`div`,{id:`mymonkey-root`}),n=t.attachShadow({mode:`open`});n.append(u(`style`,{textContent:l}));let r=u(`p`,{className:`status`,role:`status`}),a=(e,t)=>{r.textContent=e,r.className=`status${t?` ${t}`:``}`},c=u(`ul`),p=u(`p`,{className:`muted`,textContent:`None yet. Create one below.`});function m(){let t=e.store.list();p.hidden=t.length>0,c.replaceChildren(...t.map(t=>{let n=i(o(t.code),location.href),r=u(`input`,{type:`checkbox`,checked:t.autoRun});r.addEventListener(`change`,()=>{try{e.store.save({...t,autoRun:r.checked}),m()}catch(e){a(`Couldn't save: ${String(e)}`,`error`)}});let s=u(`button`,{type:`button`,textContent:`Run`});s.addEventListener(`click`,()=>D(e.run(t.code),`Ran "${t.name}".`));let c=u(`button`,{type:`button`,className:`link`,textContent:`Delete`});return c.addEventListener(`click`,()=>{confirm(`Delete "${t.name}"?`)&&(e.store.remove(t.id),m(),a(`Deleted "${t.name}".`))}),u(`li`,{className:`patch`},u(`div`,{className:`patch-name`,textContent:t.name}),n?``:u(`div`,{className:`muted`,textContent:`Doesn't match this page, so it won't auto-run here.`}),u(`div`,{className:`patch-row`},u(`label`,{},r,`Auto-run`),s,c))}))}let h=u(`pre`,{textContent:`Loading…`}),g,_=()=>(g??(g=e.loadInstructions().then(e=>(h.textContent=e,e),e=>{throw g=void 0,e})),g),v=u(`p`,{className:`notice`,hidden:!0,textContent:`🔒 mymonkey won't publish this script's source anywhere without your explicit action.`}),y=!1;function b(){if(y||!v.hidden)return;y=!0;let e=()=>{document.visibilityState===`visible`&&(v.hidden=!1,y=!1,document.removeEventListener(`visibilitychange`,e),window.removeEventListener(`focus`,e))};document.addEventListener(`visibilitychange`,e),window.addEventListener(`focus`,e)}let x=u(`button`,{type:`button`,className:`primary`,textContent:`Copy instructions`}),S=u(`details`,{},u(`summary`,{textContent:`Show instructions`}),h);S.addEventListener(`toggle`,()=>{S.open&&_().catch(()=>h.textContent=`Couldn't load the instructions.`)}),x.addEventListener(`click`,async()=>{try{await f(`${await _()}
 
 ---
 
 The page I want to change: ${d()}
 
-The change I want: `,n)?a(`Copied. Paste it into your AI chat and finish the last line.`,`ok`):(y.open=!0,a(`Couldn't copy here. Select the instructions below and copy them yourself.`,`error`))}catch{a(`Couldn't load the instructions.`,`error`)}});let b=u(`textarea`,{placeholder:`// ==UserScript==
+The change I want: `,n)?(a(`Copied. Paste it into your AI chat and finish the last line.`,`ok`),b()):(S.open=!0,a(`Couldn't copy here. Select the instructions below and copy them yourself.`,`error`))}catch{a(`Couldn't load the instructions.`,`error`)}});let C=u(`textarea`,{placeholder:`// ==UserScript==
 // @name  …
-// ==/UserScript==`,spellcheck:!1});b.setAttribute(`aria-label`,`Patch code`);let x=u(`input`,{type:`checkbox`}),S=u(`button`,{type:`button`,textContent:`Try it`}),C=u(`button`,{type:`button`,className:`primary`,textContent:`Save`});function w(e,t){e.ok?a(t,`ok`):a(e.error,`error`)}S.addEventListener(`click`,()=>{if(!b.value.trim())return a(`Paste a patch first.`,`error`);w(e.run(b.value),`Ran it on this page. Save it to keep it.`)}),C.addEventListener(`click`,()=>{if(!b.value.trim())return a(`Paste a patch first.`,`error`);let t=o(b.value).name||`Untitled patch`;try{e.store.save({id:s(),name:t,code:b.value,autoRun:x.checked,savedAt:new Date().toISOString()})}catch(e){return a(`Couldn't save: ${String(e)}`,`error`)}b.value=``,x.checked=!1,m(),a(`Saved "${t}".`,`ok`)});let T=u(`button`,{type:`button`,className:`link close`,textContent:`×`});T.setAttribute(`aria-label`,`Close mymonkey`);let E=u(`div`,{className:`panel`},u(`header`,{},u(`strong`,{textContent:`mymonkey`}),T),r,u(`h2`,{textContent:`Patches on this site`}),p,c,u(`h2`,{textContent:`Create a patch`}),u(`ol`,{},u(`li`,{},`Copy the instructions and paste them into any AI chat, like Claude or ChatGPT. Then describe the change you want.`,u(`div`,{className:`actions`},v),y),u(`li`,{},`Paste the code it writes back here.`,b)),u(`label`,{},x,e.autoRunLabel),u(`div`,{className:`actions`},S,C));E.setAttribute(`role`,`dialog`),E.setAttribute(`aria-label`,`mymonkey`),n.append(E);let D=()=>{m(),E.hidden=!1},O=()=>{E.hidden=!0};return T.addEventListener(`click`,O),E.addEventListener(`keydown`,e=>{e.key===`Escape`&&O()}),m(),document.documentElement.append(t),{show:D,hide:O,toggle:()=>E.hidden?D():O(),setStatus:a}}var m=`mymonkey:patches`;function h(e){let t=e;return typeof t==`object`&&!!t&&typeof t.id==`string`&&typeof t.name==`string`&&typeof t.code==`string`&&typeof t.autoRun==`boolean`}function g(){try{let e=JSON.parse(localStorage.getItem(m)??`[]`);return Array.isArray(e)?e.filter(h):[]}catch{return[]}}function _(e){localStorage.setItem(m,JSON.stringify(e))}var v={list:g,save(e){let t=g(),n=t.findIndex(t=>t.id===e.id);n===-1?t.push(e):t[n]=e,_(t)},remove(e){_(g().filter(t=>t.id!==e))}},y=document.currentScript?.src;async function b(){if(y)try{let e=await fetch(new URL(`docs/user/skills/create-patch.md`,y));if(e.ok)return await e.text()}catch{}return`---
+// ==/UserScript==`,spellcheck:!1});C.setAttribute(`aria-label`,`Patch code`);let w=u(`input`,{type:`checkbox`}),T=u(`button`,{type:`button`,textContent:`Try it`}),E=u(`button`,{type:`button`,className:`primary`,textContent:`Save`});function D(e,t){e.ok?a(t,`ok`):a(e.error,`error`)}let O;T.addEventListener(`click`,()=>{if(!C.value.trim())return a(`Paste a patch first.`,`error`);let t=e.run(C.value);t.ok&&(O=C.value),D(t,`Ran it on this page. Save it to keep it.`)}),E.addEventListener(`click`,()=>{if(!C.value.trim())return a(`Paste a patch first.`,`error`);let t=o(C.value),n=t.name||`Untitled patch`,r=w.checked&&C.value!==O&&i(t,location.href);try{e.store.save({id:s(),name:n,code:C.value,autoRun:w.checked,savedAt:new Date().toISOString()})}catch(e){return a(`Couldn't save: ${String(e)}`,`error`)}let c=C.value;C.value=``,O=void 0,w.checked=!1,m(),r?D(e.run(c),`Saved "${n}" and ran it.`):a(`Saved "${n}".`,`ok`)});let k=u(`button`,{type:`button`,className:`link close`,textContent:`–`});k.setAttribute(`aria-label`,`Minimize mymonkey`);let A=u(`div`,{className:`panel`},u(`header`,{},u(`strong`,{textContent:`mymonkey`}),k),r,u(`h2`,{textContent:`Patches on this site`}),p,c,u(`h2`,{textContent:`Create a patch`}),u(`ol`,{},u(`li`,{},`Copy the instructions and paste them into any AI chat, like Claude or ChatGPT. Then describe the change you want.`,u(`div`,{className:`actions`},x),S),u(`li`,{},`Paste the code it writes back here.`,C,v)),u(`label`,{},w,e.autoRunLabel),u(`div`,{className:`actions`},T,E));A.setAttribute(`role`,`dialog`),A.setAttribute(`aria-label`,`mymonkey`),A.hidden=!0;let j=u(`span`,{className:`spinner`,hidden:!0}),M=u(`span`,{textContent:`🐒`}),N=u(`span`,{className:`tab-text`,textContent:`mymonkey`}),P=u(`button`,{type:`button`,className:`tab`,hidden:!0},j,M,N);P.setAttribute(`aria-label`,`Open mymonkey`),n.append(A,P);let F=()=>{m(),P.hidden=!0,A.hidden=!1},I=e=>{A.hidden=!0,N.textContent=e,j.hidden=!1,M.hidden=!0,P.classList.add(`out`),P.classList.remove(`error`),P.hidden=!1},L=(e=`mymonkey`,t)=>{A.hidden=!0,N.textContent=e,j.hidden=!0,M.hidden=!1,P.classList.remove(`out`),P.classList.toggle(`error`,t===`error`),P.hidden=!1};return P.addEventListener(`click`,F),k.addEventListener(`click`,()=>L()),A.addEventListener(`keydown`,e=>{e.key===`Escape`&&L()}),document.documentElement.append(t),{show:F,showRunning:I,minimize:L,toggle:()=>A.hidden?F():L(),setStatus:a}}var m=`mymonkey:patches`;function h(e){let t=e;return typeof t==`object`&&!!t&&typeof t.id==`string`&&typeof t.name==`string`&&typeof t.code==`string`&&typeof t.autoRun==`boolean`}function g(){try{let e=JSON.parse(localStorage.getItem(m)??`[]`);return Array.isArray(e)?e.filter(h):[]}catch{return[]}}function _(e){localStorage.setItem(m,JSON.stringify(e))}var v={list:g,save(e){let t=g(),n=t.findIndex(t=>t.id===e.id);n===-1?t.push(e):t[n]=e,_(t)},remove(e){_(g().filter(t=>t.id!==e))}},y=document.currentScript?.src;async function b(){if(y)try{let e=await fetch(new URL(`docs/user/skills/create-patch.md`,y));if(e.ok)return await e.text()}catch{}return`---
 name: create-patch
 description: Write a mymonkey patch, a userscript that changes how a website looks or works, from a plain-language request.
 ---
@@ -224,4 +281,4 @@ The request: "hide the Shorts shelf on the YouTube home page."
   document.head.append(style);
 })();
 \`\`\`
-`}(function(){if(window.__mymonkey){window.__mymonkey.toggle();return}let e=v,t=[],n=[];for(let r of e.list()){if(!r.autoRun||!i(o(r.code),location.href))continue;let e=c(r.code);e.ok?t.push(r.name):n.push(`"${r.name}": ${e.error}`)}let r=p({store:e,loadInstructions:b,run:c,autoRunLabel:`Run it automatically each time I click the mymonkey bookmark on this site`});window.__mymonkey=r,n.length?r.setStatus(`Couldn't run ${n.join(` `)}`,`error`):t.length&&r.setStatus(`Ran ${t.length===1?`1 patch`:`${t.length} patches`}: ${t.join(`, `)}.`,`ok`)})()})();
+`}var x=250,S=e=>new Promise(t=>setTimeout(t,e)),C=()=>new Promise(e=>requestAnimationFrame(()=>setTimeout(e,0)));function w(){return document.readyState===`complete`?Promise.resolve():new Promise(e=>{addEventListener(`load`,()=>e(),{once:!0}),setTimeout(e,3e3)})}var T=e=>e===1?`1 patch`:`${e} patches`;(async function(){if(window.__mymonkey){window.__mymonkey.toggle();return}let e=v,t=p({store:e,loadInstructions:b,run:c,autoRunLabel:`Run it automatically each time I click the mymonkey bookmark on this site`});window.__mymonkey=t;let n=e.list().filter(e=>e.autoRun&&i(o(e.code),location.href));if(n.length===0){t.show();return}t.showRunning(`Running ${T(n.length)}…`);let r=performance.now();await C(),await w();let a=[],s=[];for(let e of n){let t=c(e.code);t.ok?a.push(e.name):s.push(`"${e.name}": ${t.error}`)}await S(x-(performance.now()-r)),s.length?(t.setStatus(`Couldn't run ${s.join(` `)}`,`error`),t.minimize(`${T(s.length)} failed. Open for details.`,`error`)):(t.setStatus(`Ran ${T(a.length)}: ${a.join(`, `)}.`,`ok`),t.minimize(`Ran ${T(a.length)}`,`ok`))})()})();
