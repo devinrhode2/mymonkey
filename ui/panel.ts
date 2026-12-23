@@ -19,9 +19,15 @@ export interface PanelOptions {
   autoRunLabel: string;
 }
 
+/** Starts hidden; call show(), or showRunning() then minimize(). */
 export interface Panel {
+  /** Opens the full panel. */
   show(): void;
-  hide(): void;
+  /** Shows the tab slid out, with a spinner and `message`. */
+  showRunning(message: string): void;
+  /** Collapses to the tiny tab at the page's edge. `message` shows when it slides out. */
+  minimize(message?: string, kind?: 'ok' | 'error'): void;
+  /** Opens the panel if it's closed, and minimizes it if it's open. */
   toggle(): void;
   setStatus(message: string, kind?: 'ok' | 'error'): void;
 }
@@ -195,8 +201,8 @@ export function mountPanel(options: PanelOptions): Panel {
     else setStatus(`Saved "${name}".`, 'ok');
   });
 
-  const closeButton = h('button', { type: 'button', className: 'link close', textContent: '×' });
-  closeButton.setAttribute('aria-label', 'Close mymonkey');
+  const closeButton = h('button', { type: 'button', className: 'link close', textContent: '–' });
+  closeButton.setAttribute('aria-label', 'Minimize mymonkey');
 
   const panel = h(
     'div',
@@ -224,21 +230,46 @@ export function mountPanel(options: PanelOptions): Panel {
   );
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'mymonkey');
-  root.append(panel);
+  panel.hidden = true;
+
+  // The minimized tab.
+  const spinner = h('span', { className: 'spinner', hidden: true });
+  const tabIcon = h('span', { textContent: '🐒' });
+  const tabText = h('span', { className: 'tab-text', textContent: 'mymonkey' });
+  const tab = h('button', { type: 'button', className: 'tab', hidden: true }, spinner, tabIcon, tabText);
+  tab.setAttribute('aria-label', 'Open mymonkey');
+
+  root.append(panel, tab);
 
   const show = () => {
     renderList();
+    tab.hidden = true;
     panel.hidden = false;
   };
-  const hide = () => {
+  const showRunning = (message: string) => {
     panel.hidden = true;
+    tabText.textContent = message;
+    spinner.hidden = false;
+    tabIcon.hidden = true;
+    tab.classList.add('out');
+    tab.classList.remove('error');
+    tab.hidden = false;
   };
-  closeButton.addEventListener('click', hide);
+  const minimize = (message = 'mymonkey', kind?: 'ok' | 'error') => {
+    panel.hidden = true;
+    tabText.textContent = message;
+    spinner.hidden = true;
+    tabIcon.hidden = false;
+    tab.classList.remove('out');
+    tab.classList.toggle('error', kind === 'error');
+    tab.hidden = false;
+  };
+  tab.addEventListener('click', show);
+  closeButton.addEventListener('click', () => minimize());
   panel.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') hide();
+    if (e.key === 'Escape') minimize();
   });
 
-  renderList();
   document.documentElement.append(host);
-  return { show, hide, toggle: () => (panel.hidden ? show() : hide()), setStatus };
+  return { show, showRunning, minimize, toggle: () => (panel.hidden ? show() : minimize()), setStatus };
 }

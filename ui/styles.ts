@@ -4,8 +4,8 @@ export const panelStyles = `
 :host {
   all: initial;
   position: fixed;
-  top: 16px;
-  right: 16px;
+  top: 0;
+  right: 0;
   z-index: 2147483647;
   color-scheme: light dark;
   --bg: #ffffff;
@@ -31,7 +31,11 @@ export const panelStyles = `
     --err: #ff8a80;
   }
 }
+[hidden] { display: none !important; }
 .panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
   box-sizing: border-box;
   width: min(380px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
@@ -44,8 +48,60 @@ export const panelStyles = `
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   padding: 12px 16px 16px;
 }
-.panel[hidden] { display: none; }
 * { box-sizing: border-box; }
+
+/*
+  The minimized tab: only a 6px strip shows at the right edge. Hovering
+  slowly slides the rest out; clicking opens the panel. While patches
+  run it stays out, with a spinner.
+*/
+.tab {
+  position: fixed;
+  top: 40%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 280px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--accent);
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  transform: translateX(calc(100% - 6px));
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* A wider, invisible hover area, since 6px is hard to hit. */
+.tab::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: -18px;
+  width: 18px;
+}
+.tab:hover, .tab:focus-visible, .tab.out { transform: translateX(0); }
+.tab.error { border-left-color: var(--err); }
+.tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: mymonkey-spin 0.8s linear infinite;
+}
+@keyframes mymonkey-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .tab { transition: none; }
+  .spinner { animation-duration: 2s; }
+}
 header { display: flex; align-items: center; justify-content: space-between; }
 header strong { font-size: 16px; }
 h2 { font-size: 13px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
