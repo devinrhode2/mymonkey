@@ -10,6 +10,7 @@
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "build:bookmarklet": "vite build -c vite.bookmarklet.config.ts",
+    "deploy:pages": "scripts/deploy-pages.sh",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
