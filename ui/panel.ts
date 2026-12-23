@@ -160,13 +160,21 @@ export function mountPanel(options: PanelOptions): Panel {
     else setStatus(result.error, 'error');
   }
 
+  // The code "Try it" last ran, so saving it with auto-run doesn't run it twice.
+  let triedCode: string | undefined;
+
   tryButton.addEventListener('click', () => {
     if (!code.value.trim()) return setStatus('Paste a patch first.', 'error');
-    report(options.run(code.value), 'Ran it on this page. Save it to keep it.');
+    const result = options.run(code.value);
+    if (result.ok) triedCode = code.value;
+    report(result, 'Ran it on this page. Save it to keep it.');
   });
   saveButton.addEventListener('click', () => {
     if (!code.value.trim()) return setStatus('Paste a patch first.', 'error');
-    const name = parseMetadata(code.value).name || 'Untitled patch';
+    const meta = parseMetadata(code.value);
+    const name = meta.name || 'Untitled patch';
+    // An auto-run patch should take effect now, not only on the next click.
+    const runNow = autoRunNew.checked && code.value !== triedCode && patchMatchesUrl(meta, location.href);
     try {
       options.store.save({
         id: newPatchId(),
@@ -178,10 +186,13 @@ export function mountPanel(options: PanelOptions): Panel {
     } catch (e) {
       return setStatus(`Couldn't save: ${String(e)}`, 'error');
     }
+    const saved = code.value;
     code.value = '';
+    triedCode = undefined;
     autoRunNew.checked = false;
     renderList();
-    setStatus(`Saved "${name}".`, 'ok');
+    if (runNow) report(options.run(saved), `Saved "${name}" and ran it.`);
+    else setStatus(`Saved "${name}".`, 'ok');
   });
 
   const closeButton = h('button', { type: 'button', className: 'link close', textContent: '×' });
