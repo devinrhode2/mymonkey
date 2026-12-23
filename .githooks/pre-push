@@ -1,0 +1,12 @@
+#!/bin/sh
+# Pull requests have to build and type-check before they're opened or merged
+# (see AGENTS.md). Check before anything leaves this machine.
+# Skip for a work-in-progress push with `git push --no-verify`.
+set -e
+
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "pre-push: warning: uncommitted changes are included in this check." >&2
+fi
+
+pnpm compile
+pnpm build
