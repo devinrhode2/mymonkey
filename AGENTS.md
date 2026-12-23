@@ -5,7 +5,7 @@ This repo keeps a trace of Devin's thinking as it changes direction. Git history
 1. **Commit frequent small steps that are easy to review.** Commit as you go, not once at the end of a task. Each commit should be one logical change, small enough to review in a minute or two, so `git blame` points at a commit that explains that line.
    - Don't batch unrelated changes into one commit. When a diff already mixes several changes, split it into separate commits by hunk (`git apply --cached` with selected hunks).
    - Keep generated output (scaffolds, lockfiles, rendered images) in its own commit, apart from hand-written edits, so reviewers can skim one and read the other.
-   - Each commit should leave the repo working: it builds and type-checks.
+   - A single commit doesn't have to pass the type check, for example while a large change lands in small chunks, or when a `tsc` bug gets in the way. A pull request has to build and pass `pnpm compile` before it's opened and before it's merged.
    - The message is a short imperative subject, then a body that explains *why* the change was made, not just what changed.
 2. **Put Devin's prompt in the message, word for word.** Quote each prompt that led to the change, typos included, under a line like `Devin's prompt (YYYY-MM-DD, <where it was written>):`. Don't paraphrase or tidy it.
 3. **Attached or pasted documents go in the commit, not the message.** When Devin shares a Markdown file or a long pasted document, commit it as a file and reference its path from the message.
