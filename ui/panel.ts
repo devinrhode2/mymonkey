@@ -19,9 +19,15 @@ export interface PanelOptions {
   autoRunLabel: string;
 }
 
+/** Starts hidden; call show(), or showRunning() then minimize(). */
 export interface Panel {
+  /** Opens the full panel. */
   show(): void;
-  hide(): void;
+  /** Shows the tab slid out, with a spinner and `message`. */
+  showRunning(message: string): void;
+  /** Collapses to the tiny tab at the page's edge. `message` shows when it slides out. */
+  minimize(message?: string, kind?: 'ok' | 'error'): void;
+  /** Opens the panel if it's closed, and minimizes it if it's open. */
   toggle(): void;
   setStatus(message: string, kind?: 'ok' | 'error'): void;
 }
@@ -126,6 +132,28 @@ export function mountPanel(options: PanelOptions): Panel {
     return instructions;
   };
 
+  // Shown next to the code box once the user comes back from their AI.
+  const publishNotice = h('p', {
+    className: 'notice',
+    hidden: true,
+    textContent: "🔒 mymonkey won't publish this script's source anywhere without your explicit action.",
+  });
+  let waitingForReturn = false;
+  function showNoticeOnReturn() {
+    if (waitingForReturn || !publishNotice.hidden) return;
+    waitingForReturn = true;
+    const onReturn = () => {
+      if (document.visibilityState !== 'visible') return;
+      publishNotice.hidden = false;
+      waitingForReturn = false;
+      document.removeEventListener('visibilitychange', onReturn);
+      window.removeEventListener('focus', onReturn);
+    };
+    // Another tab hides this one; another window only takes focus.
+    document.addEventListener('visibilitychange', onReturn);
+    window.addEventListener('focus', onReturn);
+  }
+
   const copyButton = h('button', { type: 'button', className: 'primary', textContent: 'Copy instructions' });
   const details = h('details', {}, h('summary', { textContent: 'Show instructions' }), instructionsText);
   details.addEventListener('toggle', () => {
@@ -137,6 +165,7 @@ export function mountPanel(options: PanelOptions): Panel {
       const prompt = `${text}\n\n---\n\nThe page I want to change: ${pageAddress()}\n\nThe change I want: `;
       if (await copyText(prompt, root)) {
         setStatus('Copied. Paste it into your AI chat and finish the last line.', 'ok');
+        showNoticeOnReturn();
       } else {
         details.open = true;
         setStatus("Couldn't copy here. Select the instructions below and copy them yourself.", 'error');
@@ -160,13 +189,21 @@ export function mountPanel(options: PanelOptions): Panel {
     else setStatus(result.error, 'error');
   }
 
+  // The code "Try it" last ran, so saving it with auto-run doesn't run it twice.
+  let triedCode: string | undefined;
+
   tryButton.addEventListener('click', () => {
     if (!code.value.trim()) return setStatus('Paste a patch first.', 'error');
-    report(options.run(code.value), 'Ran it on this page. Save it to keep it.');
+    const result = options.run(code.value);
+    if (result.ok) triedCode = code.value;
+    report(result, 'Ran it on this page. Save it to keep it.');
   });
   saveButton.addEventListener('click', () => {
     if (!code.value.trim()) return setStatus('Paste a patch first.', 'error');
-    const name = parseMetadata(code.value).name || 'Untitled patch';
+    const meta = parseMetadata(code.value);
+    const name = meta.name || 'Untitled patch';
+    // An auto-run patch should take effect now, not only on the next click.
+    const runNow = autoRunNew.checked && code.value !== triedCode && patchMatchesUrl(meta, location.href);
     try {
       options.store.save({
         id: newPatchId(),
@@ -178,14 +215,17 @@ export function mountPanel(options: PanelOptions): Panel {
     } catch (e) {
       return setStatus(`Couldn't save: ${String(e)}`, 'error');
     }
+    const saved = code.value;
     code.value = '';
+    triedCode = undefined;
     autoRunNew.checked = false;
     renderList();
-    setStatus(`Saved "${name}".`, 'ok');
+    if (runNow) report(options.run(saved), `Saved "${name}" and ran it.`);
+    else setStatus(`Saved "${name}".`, 'ok');
   });
 
-  const closeButton = h('button', { type: 'button', className: 'link close', textContent: '×' });
-  closeButton.setAttribute('aria-label', 'Close mymonkey');
+  const closeButton = h('button', { type: 'button', className: 'link close', textContent: '–' });
+  closeButton.setAttribute('aria-label', 'Minimize mymonkey');
 
   const panel = h(
     'div',
@@ -206,28 +246,53 @@ export function mountPanel(options: PanelOptions): Panel {
         h('div', { className: 'actions' }, copyButton),
         details,
       ),
-      h('li', {}, 'Paste the code it writes back here.', code),
+      h('li', {}, 'Paste the code it writes back here.', code, publishNotice),
     ),
     h('label', {}, autoRunNew, options.autoRunLabel),
     h('div', { className: 'actions' }, tryButton, saveButton),
   );
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'mymonkey');
-  root.append(panel);
+  panel.hidden = true;
+
+  // The minimized tab.
+  const spinner = h('span', { className: 'spinner', hidden: true });
+  const tabIcon = h('span', { textContent: '🐒' });
+  const tabText = h('span', { className: 'tab-text', textContent: 'mymonkey' });
+  const tab = h('button', { type: 'button', className: 'tab', hidden: true }, spinner, tabIcon, tabText);
+  tab.setAttribute('aria-label', 'Open mymonkey');
+
+  root.append(panel, tab);
 
   const show = () => {
     renderList();
+    tab.hidden = true;
     panel.hidden = false;
   };
-  const hide = () => {
+  const showRunning = (message: string) => {
     panel.hidden = true;
+    tabText.textContent = message;
+    spinner.hidden = false;
+    tabIcon.hidden = true;
+    tab.classList.add('out');
+    tab.classList.remove('error');
+    tab.hidden = false;
   };
-  closeButton.addEventListener('click', hide);
+  const minimize = (message = 'mymonkey', kind?: 'ok' | 'error') => {
+    panel.hidden = true;
+    tabText.textContent = message;
+    spinner.hidden = true;
+    tabIcon.hidden = false;
+    tab.classList.remove('out');
+    tab.classList.toggle('error', kind === 'error');
+    tab.hidden = false;
+  };
+  tab.addEventListener('click', show);
+  closeButton.addEventListener('click', () => minimize());
   panel.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') hide();
+    if (e.key === 'Escape') minimize();
   });
 
-  renderList();
   document.documentElement.append(host);
-  return { show, hide, toggle: () => (panel.hidden ? show() : hide()), setStatus };
+  return { show, showRunning, minimize, toggle: () => (panel.hidden ? show() : minimize()), setStatus };
 }
