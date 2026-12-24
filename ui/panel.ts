@@ -21,12 +21,10 @@ export interface PanelOptions {
   autoRunLabel: string;
 }
 
-/** Starts hidden; call show(), or showRunning() then minimize(). */
+/** Starts hidden; call show() or minimize(). */
 export interface Panel {
   /** Opens the full panel. */
   show(): void;
-  /** Shows the tab popped out, with a spinner, and `message` as its tooltip. */
-  showRunning(message: string): void;
   /** Collapses to the tiny tab at the page's edge. `message` is its tooltip. */
   minimize(message?: string, kind?: 'ok' | 'error'): void;
   /** Opens the panel if it's closed, and minimizes it if it's open. */
@@ -273,13 +271,12 @@ export function mountPanel(options: PanelOptions): Panel {
   panel.hidden = true;
 
   // The minimized tab.
-  const spinner = h('span', { className: 'spinner', hidden: true });
   // The logo, as a data URL built in, so it needs no request. A site
   // whose security settings block data: images gets the emoji instead.
   const logo = h('img', { alt: '', src: `data:image/svg+xml,${encodeURIComponent(logoSvg)}` });
   logo.addEventListener('error', () => logo.replaceWith('🐒'), { once: true });
   const tabIcon = h('span', { className: 'logo' }, logo);
-  const tab = h('button', { type: 'button', className: 'tab', hidden: true }, spinner, tabIcon);
+  const tab = h('button', { type: 'button', className: 'tab', hidden: true }, tabIcon);
   // Too small for words, so the message goes in the tooltip.
   const setTabMessage = (message: string) => {
     tab.title = message;
@@ -294,21 +291,9 @@ export function mountPanel(options: PanelOptions): Panel {
     tab.hidden = true;
     panel.hidden = false;
   };
-  const showRunning = (message: string) => {
-    panel.hidden = true;
-    setTabMessage(message);
-    spinner.hidden = false;
-    tabIcon.hidden = true;
-    tab.classList.add('out');
-    tab.classList.remove('error');
-    tab.hidden = false;
-  };
   const minimize = (message = 'mymonkey', kind?: 'ok' | 'error') => {
     panel.hidden = true;
     setTabMessage(message);
-    spinner.hidden = true;
-    tabIcon.hidden = false;
-    tab.classList.remove('out');
     tab.classList.toggle('error', kind === 'error');
     tab.hidden = false;
   };
@@ -319,5 +304,5 @@ export function mountPanel(options: PanelOptions): Panel {
   });
 
   document.documentElement.append(host);
-  return { show, showRunning, minimize, toggle: () => (panel.hidden ? show() : minimize()), setStatus };
+  return { show, minimize, toggle: () => (panel.hidden ? show() : minimize()), setStatus };
 }

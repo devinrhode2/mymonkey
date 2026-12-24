@@ -54,8 +54,8 @@ export const panelStyles = `
   The minimized tab: a 25px circle holding the logo. Only 4px of it peeks
   out from the right edge. Hovering creeps it out over 15 seconds until
   three quarters of the circle shows; leaving tucks it back quickly.
-  Clicking opens the panel. While patches run it pops out, with a
-  spinner. White in dark mode too, so it reads the same everywhere.
+  Clicking opens the panel. White in dark mode too, so it reads the same
+  everywhere.
 */
 .tab {
   --size: 25px;
@@ -85,29 +85,17 @@ export const panelStyles = `
   left: -20px;
   width: 24px;
 }
-.tab:hover, .tab:focus-visible, .tab.out {
+.tab:hover, .tab:focus-visible {
   transform: translateX(calc(var(--size) / 4));
   box-shadow: 0 3px 12px rgb(0 0 0 / 0.28);
 }
 .tab:hover, .tab:focus-visible { transition-duration: 15s, 400ms; }
-.tab.out { transition-duration: 250ms; }
 .tab:active { transform: translateX(calc(var(--size) / 4)) scale(0.9); transition-duration: 100ms; }
 .tab.error { border-color: #b3261e; box-shadow: 0 0 0 2px rgb(179 38 30 / 0.35); }
 .logo { display: grid; place-items: center; width: 100%; height: 100%; }
 .logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.spinner {
-  flex: none;
-  width: 13px;
-  height: 13px;
-  border: 2px solid #d9d9de;
-  border-top-color: #6e6e73;
-  border-radius: 50%;
-  animation: mymonkey-spin 0.8s linear infinite;
-}
-@keyframes mymonkey-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .tab { transition: none; }
-  .spinner { animation-duration: 2s; }
 }
 header { display: flex; align-items: center; justify-content: space-between; }
 header strong { font-size: 16px; }
