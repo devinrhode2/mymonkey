@@ -10,7 +10,7 @@
 import bundledInstructions from '../docs/user/skills/create-patch.md?raw';
 import { patchMatchesUrl } from '../core/match.ts';
 import { parseMetadata } from '../core/metadata.ts';
-import { runPatch } from '../core/patches.ts';
+import { runPatch, type RunResult } from '../core/patches.ts';
 import { mountPanel, type Panel } from '../ui/panel.ts';
 import { localStoragePatchStore } from './storage.ts';
 
@@ -68,6 +68,45 @@ function pageLoaded(): Promise<void> {
   });
 }
 
+/**
+ * Many sites, intranet apps especially, keep drawing the page with
+ * JavaScript after the load event. Patches look for elements as soon as
+ * they run, so wait until the page stops changing for `quietMs`, or
+ * `maxMs` at most, for sites that never stop.
+ */
+function pageSettled(quietMs = 400, maxMs = 4000): Promise<void> {
+  return new Promise((resolve) => {
+    let quiet: ReturnType<typeof setTimeout>;
+    const done = () => {
+      observer.disconnect();
+      clearTimeout(quiet);
+      clearTimeout(cap);
+      resolve();
+    };
+    const observer = new MutationObserver(() => {
+      clearTimeout(quiet);
+      quiet = setTimeout(done, quietMs);
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    quiet = setTimeout(done, quietMs);
+    const cap = setTimeout(done, maxMs);
+  });
+}
+
+/** When a patch throws, try again after these delays, in case the page wasn't ready. */
+const RETRY_DELAYS_MS = [500, 1000, 2000];
+
+/** Runs `code`, retrying when it throws, unless the site blocks it outright. */
+async function runWithRetries(code: string): Promise<RunResult> {
+  let result = runPatch(code);
+  for (const wait of RETRY_DELAYS_MS) {
+    if (result.ok || result.blocked) break;
+    await delay(wait);
+    result = runPatch(code);
+  }
+  return result;
+}
+
 const countPatches = (n: number) => (n === 1 ? '1 patch' : `${n} patches`);
 
 async function start() {
@@ -98,11 +137,12 @@ async function start() {
   const started = performance.now();
   await nextPaint();
   await pageLoaded();
+  await pageSettled();
 
   const ran: string[] = [];
   const failed: string[] = [];
   for (const patch of autoRuns) {
-    const result = runPatch(patch.code);
+    const result = await runWithRetries(patch.code);
     if (result.ok) ran.push(patch.name);
     else failed.push(`"${patch.name}": ${result.error}`);
   }
