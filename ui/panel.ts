@@ -5,6 +5,8 @@
 //
 // Everything is built with DOM calls, never innerHTML, so the panel works
 // on sites that enforce Trusted Types and patch names can't inject markup.
+/// <reference types="vite/client" />
+import logoSvg from '../assets/logo.svg?raw';
 import { patchMatchesUrl } from '../core/match.ts';
 import { parseMetadata } from '../core/metadata.ts';
 import { newPatchId, type PatchStore, type RunResult } from '../core/patches.ts';
@@ -23,9 +25,9 @@ export interface PanelOptions {
 export interface Panel {
   /** Opens the full panel. */
   show(): void;
-  /** Shows the tab slid out, with a spinner and `message`. */
+  /** Shows the tab popped out, with a spinner, and `message` as its tooltip. */
   showRunning(message: string): void;
-  /** Collapses to the tiny tab at the page's edge. `message` shows when it slides out. */
+  /** Collapses to the tiny tab at the page's edge. `message` is its tooltip. */
   minimize(message?: string, kind?: 'ok' | 'error'): void;
   /** Opens the panel if it's closed, and minimizes it if it's open. */
   toggle(): void;
@@ -257,10 +259,18 @@ export function mountPanel(options: PanelOptions): Panel {
 
   // The minimized tab.
   const spinner = h('span', { className: 'spinner', hidden: true });
-  const tabIcon = h('span', { textContent: '🐒' });
-  const tabText = h('span', { className: 'tab-text', textContent: 'mymonkey' });
-  const tab = h('button', { type: 'button', className: 'tab', hidden: true }, spinner, tabIcon, tabText);
-  tab.setAttribute('aria-label', 'Open mymonkey');
+  // The logo, as a data URL built in, so it needs no request. A site
+  // whose security settings block data: images gets the emoji instead.
+  const logo = h('img', { alt: '', src: `data:image/svg+xml,${encodeURIComponent(logoSvg)}` });
+  logo.addEventListener('error', () => logo.replaceWith('🐒'), { once: true });
+  const tabIcon = h('span', { className: 'logo' }, logo);
+  const tab = h('button', { type: 'button', className: 'tab', hidden: true }, spinner, tabIcon);
+  // Too small for words, so the message goes in the tooltip.
+  const setTabMessage = (message: string) => {
+    tab.title = message;
+    tab.setAttribute('aria-label', message === 'mymonkey' ? 'Open mymonkey' : `mymonkey: ${message}`);
+  };
+  setTabMessage('mymonkey');
 
   root.append(panel, tab);
 
@@ -271,7 +281,7 @@ export function mountPanel(options: PanelOptions): Panel {
   };
   const showRunning = (message: string) => {
     panel.hidden = true;
-    tabText.textContent = message;
+    setTabMessage(message);
     spinner.hidden = false;
     tabIcon.hidden = true;
     tab.classList.add('out');
@@ -280,7 +290,7 @@ export function mountPanel(options: PanelOptions): Panel {
   };
   const minimize = (message = 'mymonkey', kind?: 'ok' | 'error') => {
     panel.hidden = true;
-    tabText.textContent = message;
+    setTabMessage(message);
     spinner.hidden = true;
     tabIcon.hidden = false;
     tab.classList.remove('out');

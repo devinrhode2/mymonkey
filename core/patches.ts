@@ -23,7 +23,8 @@ export function newPatchId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-export type RunResult = { ok: true } | { ok: false; error: string };
+/** `blocked` means the site's security settings stopped the code, so retrying won't help. */
+export type RunResult = { ok: true } | { ok: false; error: string; blocked?: boolean };
 
 /**
  * Runs `run` so that DOMContentLoaded and load listeners it adds still
@@ -79,6 +80,7 @@ export function runPatch(code: string): RunResult {
     if (e instanceof EvalError || /Content Security Policy|unsafe-eval|Trusted ?(Script|Type)/i.test(message)) {
       return {
         ok: false,
+        blocked: true,
         error: "This site's security settings block running pasted code. The browser extension (coming soon) will be able to.",
       };
     }

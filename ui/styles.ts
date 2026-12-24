@@ -51,47 +51,54 @@ export const panelStyles = `
 * { box-sizing: border-box; }
 
 /*
-  The minimized tab: a small white rectangle with a grey border, of which
-  only a 5px sliver shows at the right edge. Hovering slowly slides the
-  rest out; clicking opens the panel. While patches run it stays out,
-  with a spinner. White in dark mode too, so it reads the same everywhere.
+  The minimized tab: a 25px circle holding the logo. Only 4px of it peeks
+  out from the right edge. Hovering creeps it out over 15 seconds until
+  three quarters of the circle shows; leaving tucks it back quickly.
+  Clicking opens the panel. While patches run it pops out, with a
+  spinner. White in dark mode too, so it reads the same everywhere.
 */
 .tab {
+  --size: 25px;
   position: fixed;
   top: 40%;
   right: 0;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  max-width: 220px;
-  padding: 3px 8px 3px 6px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
   border: 1px solid #c7c7cc;
-  border-right: none;
-  border-radius: 0;
+  border-radius: 50%;
   background: #ffffff;
-  color: #1d1d1f;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
-  font: 11px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  font: 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   cursor: pointer;
-  transform: translateX(calc(100% - 5px));
-  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: translateX(calc(var(--size) - 4px));
+  transition: transform 400ms ease, box-shadow 400ms ease;
 }
-/* A wider, invisible hover area, since 5px is hard to hit. */
+/* A wider, invisible hover area, since 4px is hard to hit. */
 .tab::before {
   content: "";
   position: absolute;
-  top: -8px;
-  bottom: -8px;
-  left: -18px;
-  width: 18px;
+  top: -10px;
+  bottom: -10px;
+  left: -20px;
+  width: 24px;
 }
-.tab:hover, .tab:focus-visible, .tab.out { transform: translateX(0); }
-.tab.error { border-color: #b3261e; }
-.tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab:hover, .tab:focus-visible, .tab.out {
+  transform: translateX(calc(var(--size) / 4));
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.28);
+}
+.tab:hover, .tab:focus-visible { transition-duration: 15s, 400ms; }
+.tab.out { transition-duration: 250ms; }
+.tab:active { transform: translateX(calc(var(--size) / 4)) scale(0.9); transition-duration: 100ms; }
+.tab.error { border-color: #b3261e; box-shadow: 0 0 0 2px rgb(179 38 30 / 0.35); }
+.logo { display: grid; place-items: center; width: 100%; height: 100%; }
+.logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .spinner {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
   border: 2px solid #d9d9de;
   border-top-color: #6e6e73;
   border-radius: 50%;
