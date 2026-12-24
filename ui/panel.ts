@@ -9,7 +9,7 @@
 import logoSvg from '../assets/logo.svg?raw';
 import { patchMatchesUrl } from '../core/match.ts';
 import { parseMetadata } from '../core/metadata.ts';
-import { newPatchId, type PatchStore, type RunResult } from '../core/patches.ts';
+import { newPatchId, type Patch, type PatchStore, type RunResult } from '../core/patches.ts';
 import { panelStyles } from './styles.ts';
 
 export interface PanelOptions {
@@ -83,7 +83,18 @@ export function mountPanel(options: PanelOptions): Panel {
   const empty = h('p', { className: 'muted', textContent: 'None yet. Create one below.' });
 
   function renderList() {
-    const patches = options.store.list();
+    let patches: Patch[];
+    try {
+      patches = options.store.list();
+    } catch (e) {
+      list.replaceChildren();
+      empty.hidden = false;
+      empty.className = 'status error';
+      empty.textContent = `Couldn't read the saved patches: ${String(e)}`;
+      return;
+    }
+    empty.className = 'muted';
+    empty.textContent = 'None yet. Create one below.';
     empty.hidden = patches.length > 0;
     list.replaceChildren(
       ...patches.map((patch) => {
@@ -102,7 +113,11 @@ export function mountPanel(options: PanelOptions): Panel {
         const deleteButton = h('button', { type: 'button', className: 'link', textContent: 'Delete' });
         deleteButton.addEventListener('click', () => {
           if (!confirm(`Delete "${patch.name}"?`)) return;
-          options.store.remove(patch.id);
+          try {
+            options.store.remove(patch.id);
+          } catch (e) {
+            return setStatus(`Couldn't delete: ${String(e)}`, 'error');
+          }
           renderList();
           setStatus(`Deleted "${patch.name}".`);
         });

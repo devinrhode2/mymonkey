@@ -13,13 +13,17 @@ function isPatch(value: unknown): value is Patch {
   );
 }
 
+/**
+ * Throws when storage is blocked or the saved list is broken, rather than
+ * pretending there are no patches, so the panel can show the error.
+ */
 function read(): Patch[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(parsed) ? parsed.filter(isPatch) : [];
-  } catch {
-    return [];
-  }
+  const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+  if (!Array.isArray(parsed)) throw new Error(`localStorage["${KEY}"] isn't an array: ${JSON.stringify(parsed)}`);
+  parsed.forEach((item, i) => {
+    if (!isPatch(item)) throw new Error(`localStorage["${KEY}"][${i}] isn't a valid patch: ${JSON.stringify(item)}`);
+  });
+  return parsed;
 }
 
 /** Throws when the page blocks storage, so the panel can say so. */
