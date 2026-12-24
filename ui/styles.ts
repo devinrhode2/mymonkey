@@ -159,7 +159,7 @@ pre {
 label { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0; }
 input[type="checkbox"] { margin-top: 3px; accent-color: var(--accent); }
 .actions { display: flex; gap: 8px; justify-content: flex-end; }
-.status { min-height: 0; margin: 6px 0 0; }
+.status { min-height: 0; margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .status:empty { display: none; }
 .status.ok { color: var(--ok); }
 .status.error { color: var(--err); }

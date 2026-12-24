@@ -3,14 +3,14 @@
 // enriched build, with extension APIs.
 //
 // Clicking the bookmarklet the first time on a page runs the patches set
-// to auto-run here behind a spinner, then minimizes to a tiny tab at the
-// edge. With none to run, it opens the panel. Clicking it again toggles
-// the panel.
+// to auto-run here, first thing, then minimizes to a tiny tab at the
+// edge. With none to run, or when one fails, it opens the panel. Clicking
+// it again toggles the panel.
 /// <reference types="vite/client" />
 import bundledInstructions from '../docs/user/skills/create-patch.md?raw';
 import { patchMatchesUrl } from '../core/match.ts';
 import { parseMetadata } from '../core/metadata.ts';
-import { runPatch } from '../core/patches.ts';
+import { runPatch, type Patch, type PatchStore } from '../core/patches.ts';
 import { mountPanel, type Panel } from '../ui/panel.ts';
 import { localStoragePatchStore } from './storage.ts';
 
@@ -40,43 +40,45 @@ async function loadInstructions(): Promise<string> {
   return bundledInstructions;
 }
 
-/** Keep the spinner up at least this long, so it reads as a step, not a flicker. */
-const MIN_SPINNER_MS = 250;
-
-const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-/**
- * Resolves after the browser has painted, so the spinner shows before
- * patches block the page. Background tabs don't paint, so give up after
- * 100ms rather than waiting forever.
- */
-const nextPaint = () =>
-  new Promise<void>((resolve) => {
-    requestAnimationFrame(() => setTimeout(resolve, 0));
-    setTimeout(resolve, 100);
-  });
-
-/**
- * Patches are written for a loaded page (document-idle). If the bookmark
- * was clicked while the page was still loading, wait for it, up to 3s.
- */
-function pageLoaded(): Promise<void> {
-  if (document.readyState === 'complete') return Promise.resolve();
-  return new Promise((resolve) => {
-    addEventListener('load', () => resolve(), { once: true });
-    setTimeout(resolve, 3000);
-  });
-}
-
 const countPatches = (n: number) => (n === 1 ? '1 patch' : `${n} patches`);
 
-async function start() {
+/**
+ * Runs the patches set to auto-run on this page, straight from
+ * localStorage, before anything else. Returns what to tell the user;
+ * errors are shown as they are, so they can go straight to an AI.
+ */
+function runAutoRuns(store: PatchStore): { message: string; kind: 'ok' | 'error' } | undefined {
+  let autoRuns: Patch[];
+  try {
+    autoRuns = store
+      .list()
+      .filter((patch) => patch.autoRun && patchMatchesUrl(parseMetadata(patch.code), location.href));
+  } catch (e) {
+    return { message: `Couldn't read the saved patches: ${String(e)}`, kind: 'error' };
+  }
+  if (autoRuns.length === 0) return undefined;
+
+  const ran: string[] = [];
+  const failed: string[] = [];
+  for (const patch of autoRuns) {
+    const result = runPatch(patch.code);
+    if (result.ok) ran.push(patch.name);
+    else failed.push(`Auto-run of "${patch.name}" failed: ${result.error}`);
+  }
+  if (failed.length) return { message: failed.join('\n'), kind: 'error' };
+  return { message: `Ran ${countPatches(ran.length)}: ${ran.join(', ')}.`, kind: 'ok' };
+}
+
+function start() {
   if (window.__mymonkey) {
     window.__mymonkey.toggle();
     return;
   }
 
+  // Auto-runs go first, before the panel exists.
   const store = localStoragePatchStore;
+  const autoRun = runAutoRuns(store);
+
   const panel = mountPanel({
     store,
     loadInstructions,
@@ -85,36 +87,12 @@ async function start() {
   });
   window.__mymonkey = panel;
 
-  const autoRuns = store
-    .list()
-    .filter((patch) => patch.autoRun && patchMatchesUrl(parseMetadata(patch.code), location.href));
-  if (autoRuns.length === 0) {
-    panel.show();
-    return;
-  }
-
-  // Run the auto-run patches behind a spinner, then get out of the way.
-  panel.showRunning(`Running ${countPatches(autoRuns.length)}…`);
-  const started = performance.now();
-  await nextPaint();
-  await pageLoaded();
-
-  const ran: string[] = [];
-  const failed: string[] = [];
-  for (const patch of autoRuns) {
-    const result = runPatch(patch.code);
-    if (result.ok) ran.push(patch.name);
-    else failed.push(`"${patch.name}": ${result.error}`);
-  }
-
-  await delay(MIN_SPINNER_MS - (performance.now() - started));
-  if (failed.length) {
-    panel.setStatus(`Couldn't run ${failed.join(' ')}`, 'error');
-    panel.minimize(`${countPatches(failed.length)} failed. Open for details.`, 'error');
-  } else {
-    panel.setStatus(`Ran ${countPatches(ran.length)}: ${ran.join(', ')}.`, 'ok');
-    panel.minimize(`Ran ${countPatches(ran.length)}`, 'ok');
-  }
+  // Nothing ran: open the panel. Something failed: open it with the error.
+  // All ran: get out of the way.
+  if (!autoRun) return panel.show();
+  panel.setStatus(autoRun.message, autoRun.kind);
+  if (autoRun.kind === 'error') panel.show();
+  else panel.minimize(autoRun.message, 'ok');
 }
 
-void start();
+start();
