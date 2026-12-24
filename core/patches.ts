@@ -75,13 +75,15 @@ export function runPatch(code: string): RunResult {
     withLateLoadEvents(patch);
     return { ok: true };
   } catch (e) {
+    // The full error, stack included, so a developer can hand it to an AI.
+    const raw = e instanceof Error ? e.stack || String(e) : String(e);
     const message = e instanceof Error ? e.message : String(e);
     if (e instanceof EvalError || /Content Security Policy|unsafe-eval|Trusted ?(Script|Type)/i.test(message)) {
       return {
         ok: false,
-        error: "This site's security settings block running pasted code. The browser extension (coming soon) will be able to.",
+        error: `This site's security settings block running pasted code. The browser extension (coming soon) will be able to.\n${raw}`,
       };
     }
-    return { ok: false, error: `The patch threw an error: ${message}` };
+    return { ok: false, error: raw };
   }
 }
