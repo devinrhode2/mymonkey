@@ -1,5 +1,242 @@
 (function(){var e=e=>e.replace(/[.+?^${}()|[\]\\]/g,`\\$&`),t=t=>e(t).replace(/\*/g,`.*`);function n(n){if(n===`<all_urls>`)return/^(?:https?|file|ftp):\/\//;let r=/^(\*|https?|file|ftp):\/\/(\*|\*\.[^/*]+|[^/*]*)(\/.*)$/.exec(n);if(!r)return;let[,i=``,a=``,o=``]=r,s=i===`*`?`https?`:i,c=a===`*`?`[^/]*`:a.startsWith(`*.`)?`(?:[^/]*\\.)?${e(a.slice(2))}`:e(a);return RegExp(`^${s}://${c}(?::\\d+)?${t(o)}$`)}function r(e){if(e.length>2&&e.startsWith(`/`)&&e.endsWith(`/`))try{return new RegExp(e.slice(1,-1))}catch{return}return RegExp(`^${t(e)}$`)}function i(e,t){let i=t.split(`#`)[0]??t,a=e=>e?.test(i)??!1;return e.exclude.some(e=>a(r(e)))?!1:e.match.length===0&&e.include.length===0||e.match.some(e=>a(n(e)))||e.include.some(e=>a(r(e)))}var a=[`document-start`,`document-end`,`document-idle`];function o(e){let t={match:[],include:[],exclude:[],grant:[],runAt:`document-idle`},n=/\/\/\s*==UserScript==([\s\S]*?)\/\/\s*==\/UserScript==/.exec(e)?.[1];if(!n)return t;for(let e of n.split(`
-`)){let n=/^\s*\/\/\s*@(\S+)(?:\s+(.*?))?\s*$/.exec(e);if(!n)continue;let r=n[1],i=n[2]??``;switch(r){case`name`:t.name??(t.name=i);break;case`description`:t.description??(t.description=i);break;case`version`:t.version=i;break;case`match`:i&&t.match.push(i);break;case`include`:i&&t.include.push(i);break;case`exclude`:i&&t.exclude.push(i);break;case`grant`:i&&t.grant.push(i);break;case`run-at`:a.includes(i)&&(t.runAt=i)}}return t}function s(){return globalThis.crypto?.randomUUID?.()??`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}function c(e){let t=document.readyState!==`loading`,n=document.readyState===`complete`,r=e=>e===`DOMContentLoaded`&&t||e===`load`&&n,i=(e,t,n)=>setTimeout(()=>{let r=new Event(t);typeof n==`function`?n.call(e,r):n.handleEvent(r)}),a=[window,document],o=a.map(e=>Object.getOwnPropertyDescriptor(e,`addEventListener`));for(let e of a){let t=e.addEventListener;e.addEventListener=function(e,n,a){n&&r(e)?i(this,e,n):t.call(this,e,n,a)}}let s=window.onload;try{e()}finally{a.forEach((e,t)=>{let n=o[t];n?Object.defineProperty(e,"addEventListener",n):delete e.addEventListener})}n&&window.onload&&window.onload!==s&&i(window,`load`,window.onload)}function l(e){try{return c(Function(e)),{ok:!0}}catch(e){let t=e instanceof Error?e.message:String(e);return e instanceof EvalError||/Content Security Policy|unsafe-eval|Trusted ?(Script|Type)/i.test(t)?{ok:!1,error:`This site's security settings block running pasted code. The browser extension (coming soon) will be able to.`}:{ok:!1,error:`The patch threw an error: ${t}`}}}var u=`
+`)){let n=/^\s*\/\/\s*@(\S+)(?:\s+(.*?))?\s*$/.exec(e);if(!n)continue;let r=n[1],i=n[2]??``;switch(r){case`name`:t.name??(t.name=i);break;case`description`:t.description??(t.description=i);break;case`version`:t.version=i;break;case`match`:i&&t.match.push(i);break;case`include`:i&&t.include.push(i);break;case`exclude`:i&&t.exclude.push(i);break;case`grant`:i&&t.grant.push(i);break;case`run-at`:a.includes(i)&&(t.runAt=i)}}return t}function s(){return globalThis.crypto?.randomUUID?.()??`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}function c(e){let t=document.readyState!==`loading`,n=document.readyState===`complete`,r=e=>e===`DOMContentLoaded`&&t||e===`load`&&n,i=(e,t,n)=>setTimeout(()=>{let r=new Event(t);typeof n==`function`?n.call(e,r):n.handleEvent(r)}),a=[window,document],o=a.map(e=>Object.getOwnPropertyDescriptor(e,`addEventListener`));for(let e of a){let t=e.addEventListener;e.addEventListener=function(e,n,a){n&&r(e)?i(this,e,n):t.call(this,e,n,a)}}let s=window.onload;try{e()}finally{a.forEach((e,t)=>{let n=o[t];n?Object.defineProperty(e,"addEventListener",n):delete e.addEventListener})}n&&window.onload&&window.onload!==s&&i(window,`load`,window.onload)}function l(e){try{return c(Function(e)),{ok:!0}}catch(e){let t=e instanceof Error?e.message:String(e);return e instanceof EvalError||/Content Security Policy|unsafe-eval|Trusted ?(Script|Type)/i.test(t)?{ok:!1,blocked:!0,error:`This site's security settings block running pasted code. The browser extension (coming soon) will be able to.`}:{ok:!1,error:`The patch threw an error: ${t}`}}}var u=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!--
+    mymonkey logo. On purpose, it looks as AI-generated as possible: a glossy
+    3D-render monkey (studio lighting, plush fur, huge shiny eyes) in front of
+    a soft painted golden-hour sky, with sparkles, a lens flare, a fake
+    signature and six fingers on the waving hand.
+  -->
+  <defs>
+    <clipPath id="frame"><rect width="512" height="512" rx="112"/></clipPath>
+
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb8e6"/>
+      <stop offset="0.45" stop-color="#a9dcef"/>
+      <stop offset="0.8" stop-color="#ffd8a8"/>
+      <stop offset="1" stop-color="#ffb889"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="410" cy="96" r="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffef4"/>
+      <stop offset="0.15" stop-color="#fff4c9" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#ffe3a3" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#fff6ea"/>
+      <stop offset="1" stop-color="#d9cdea"/>
+    </linearGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9bcf8a"/>
+      <stop offset="1" stop-color="#6aa97a"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a6e07a"/>
+      <stop offset="1" stop-color="#4c9443"/>
+    </linearGradient>
+
+    <!-- Plush fur: warm key light from the upper right, deep falloff. -->
+    <radialGradient id="fur" cx="0.62" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#d9965c"/>
+      <stop offset="0.45" stop-color="#a5622f"/>
+      <stop offset="0.85" stop-color="#6a3717"/>
+      <stop offset="1" stop-color="#4a230d"/>
+    </radialGradient>
+    <radialGradient id="earFur" cx="0.6" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#c98550"/>
+      <stop offset="1" stop-color="#5a2c11"/>
+    </radialGradient>
+    <radialGradient id="earInner" cx="0.55" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#ffc9b0"/>
+      <stop offset="1" stop-color="#e08f78"/>
+    </radialGradient>
+    <!-- Subsurface-scattering skin. -->
+    <radialGradient id="skin" cx="0.55" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffeedd"/>
+      <stop offset="0.5" stop-color="#fbd2ad"/>
+      <stop offset="1" stop-color="#e7a57f"/>
+    </radialGradient>
+    <radialGradient id="iris" cx="0.5" cy="0.62" r="0.6">
+      <stop offset="0" stop-color="#e7a055"/>
+      <stop offset="0.45" stop-color="#8a4a1d"/>
+      <stop offset="0.8" stop-color="#2e1407"/>
+      <stop offset="1" stop-color="#140802"/>
+    </radialGradient>
+    <linearGradient id="mouth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a1518"/>
+      <stop offset="1" stop-color="#8f2a2c"/>
+    </linearGradient>
+    <radialGradient id="tongue" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#ffa3ad"/>
+      <stop offset="1" stop-color="#e2566b"/>
+    </radialGradient>
+    <linearGradient id="arm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a2c11"/>
+      <stop offset="0.6" stop-color="#a5622f"/>
+      <stop offset="1" stop-color="#7a4019"/>
+    </linearGradient>
+    <radialGradient id="glossTop" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aoShadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2a3d1c" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2a3d1c" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="dof" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="blur3" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <!-- Fuzzy plush edge. -->
+    <filter id="fuzz" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#3b1a08" flood-opacity="0.35"/>
+    </filter>
+
+    <path id="sparkle" d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z"/>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <!-- Soft painted background, blurred for depth of field. -->
+    <g filter="url(#dof)">
+      <rect width="512" height="512" fill="url(#sky)"/>
+      <g fill="#fff3d0" opacity="0.28">
+        <polygon points="410,96 140,512 230,512"/>
+        <polygon points="410,96 300,512 360,512"/>
+        <polygon points="410,96 -40,330 -40,420"/>
+      </g>
+      <g fill="url(#cloud)">
+        <circle cx="70" cy="170" r="42"/><circle cx="120" cy="150" r="52"/>
+        <circle cx="175" cy="172" r="38"/><circle cx="35" cy="200" r="34"/>
+        <rect x="20" y="180" width="190" height="46" rx="23"/>
+        <circle cx="380" cy="262" r="40"/><circle cx="430" cy="240" r="50"/>
+        <circle cx="485" cy="262" r="38"/>
+        <rect x="350" y="258" width="180" height="40" rx="20"/>
+      </g>
+      <path d="M-20 392 Q120 330 260 380 T540 360 V540 H-20Z" fill="url(#hillFar)"/>
+      <path d="M-20 440 Q150 390 300 432 T540 420 V540 H-20Z" fill="url(#hillNear)"/>
+      <g fill="#ffffff">
+        <circle cx="60" cy="300" r="10" opacity="0.35"/>
+        <circle cx="460" cy="180" r="14" opacity="0.3"/>
+        <circle cx="90" cy="90" r="7" opacity="0.4"/>
+        <circle cx="440" cy="380" r="9" opacity="0.3"/>
+        <circle cx="30" cy="420" r="12" opacity="0.25"/>
+      </g>
+    </g>
+    <rect width="512" height="512" fill="url(#sun)"/>
+
+    <!-- Contact shadow under the character. -->
+    <ellipse cx="256" cy="470" rx="170" ry="30" fill="url(#aoShadow)"/>
+
+    <!-- Body peeking up from the bottom. -->
+    <path d="M150 512 Q150 400 256 392 Q362 400 362 512Z" fill="url(#fur)" filter="url(#fuzz)"/>
+    <ellipse cx="256" cy="470" rx="62" ry="56" fill="url(#skin)" opacity="0.9"/>
+
+    <!-- Waving arm with six fingers. -->
+    <g filter="url(#drop)">
+      <path d="M112 512 Q96 450 104 404 L138 400 Q150 452 160 512Z" fill="url(#arm)" filter="url(#fuzz)"/>
+      <g fill="url(#skin)" stroke="#d99272" stroke-width="1.5">
+        <rect x="114" y="320" width="15" height="52" rx="7.5" transform="rotate(-58 121 392)"/>
+        <rect x="114" y="320" width="15" height="54" rx="7.5" transform="rotate(-34 121 392)"/>
+        <rect x="114" y="318" width="15" height="58" rx="7.5" transform="rotate(-12 121 392)"/>
+        <rect x="114" y="318" width="15" height="58" rx="7.5" transform="rotate(9 121 392)"/>
+        <rect x="114" y="320" width="15" height="54" rx="7.5" transform="rotate(30 121 392)"/>
+        <rect x="114" y="324" width="15" height="48" rx="7.5" transform="rotate(54 121 392)"/>
+        <ellipse cx="121" cy="390" rx="34" ry="30" stroke="none"/>
+      </g>
+      <ellipse cx="128" cy="380" rx="14" ry="9" fill="url(#glossTop)"/>
+    </g>
+
+    <!-- Head. -->
+    <g filter="url(#drop)">
+      <circle cx="138" cy="262" r="54" fill="url(#earFur)" filter="url(#fuzz)"/>
+      <circle cx="374" cy="262" r="54" fill="url(#earFur)" filter="url(#fuzz)"/>
+      <circle cx="142" cy="264" r="32" fill="url(#earInner)"/>
+      <circle cx="370" cy="264" r="32" fill="url(#earInner)"/>
+      <ellipse cx="256" cy="262" rx="124" ry="116" fill="url(#fur)" filter="url(#fuzz)"/>
+      <!-- Hair tuft. -->
+      <path d="M232 156 Q236 118 262 112 Q248 132 262 146 Q272 120 300 122 Q280 138 286 160Z" fill="#8a4a1f" filter="url(#fuzz)"/>
+    </g>
+    <!-- Rim light from the sun. -->
+    <path d="M330 170 Q382 210 378 290" fill="none" stroke="#ffe7b0" stroke-width="8" stroke-linecap="round" opacity="0.7" filter="url(#blur3)"/>
+    <!-- Specular sheen on top of the head. -->
+    <ellipse cx="286" cy="178" rx="52" ry="22" fill="url(#glossTop)" transform="rotate(14 286 178)"/>
+
+    <!-- Face mask. -->
+    <g fill="url(#skin)">
+      <circle cx="216" cy="252" r="60"/>
+      <circle cx="296" cy="252" r="60"/>
+      <ellipse cx="256" cy="318" rx="100" ry="62"/>
+    </g>
+
+    <!-- Brows. -->
+    <g fill="none" stroke="#6a3717" stroke-width="6" stroke-linecap="round">
+      <path d="M192 206 Q214 194 236 204"/>
+      <path d="M276 204 Q298 194 320 206"/>
+    </g>
+
+    <!-- Huge glossy eyes. -->
+    <g>
+      <ellipse cx="218" cy="252" rx="28" ry="34" fill="url(#iris)"/>
+      <ellipse cx="294" cy="252" rx="28" ry="34" fill="url(#iris)"/>
+      <circle cx="208" cy="238" r="11" fill="#fff"/>
+      <circle cx="284" cy="238" r="11" fill="#fff"/>
+      <circle cx="228" cy="266" r="5" fill="#fff" opacity="0.9"/>
+      <circle cx="304" cy="266" r="5" fill="#fff" opacity="0.9"/>
+      <circle cx="222" cy="232" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="298" cy="232" r="3" fill="#fff" opacity="0.8"/>
+      <path d="M196 274 Q218 288 240 274" fill="none" stroke="#ffd6a0" stroke-width="3" opacity="0.6"/>
+      <path d="M272 274 Q294 288 316 274" fill="none" stroke="#ffd6a0" stroke-width="3" opacity="0.6"/>
+    </g>
+
+    <!-- Blush. -->
+    <ellipse cx="178" cy="304" rx="22" ry="13" fill="#ff7f98" opacity="0.55" filter="url(#blur3)"/>
+    <ellipse cx="334" cy="304" rx="22" ry="13" fill="#ff7f98" opacity="0.55" filter="url(#blur3)"/>
+
+    <!-- Nose. -->
+    <ellipse cx="246" cy="296" rx="5" ry="3.5" fill="#8a4a2a"/>
+    <ellipse cx="266" cy="296" rx="5" ry="3.5" fill="#8a4a2a"/>
+    <ellipse cx="256" cy="288" rx="14" ry="5" fill="#fff" opacity="0.35"/>
+
+    <!-- Big open smile. -->
+    <path d="M206 316 Q256 334 306 316 Q300 376 256 378 Q212 376 206 316Z" fill="url(#mouth)"/>
+    <path d="M214 320 Q256 334 298 320 L296 328 Q256 340 216 328Z" fill="#fffaf2"/>
+    <ellipse cx="256" cy="362" rx="26" ry="14" fill="url(#tongue)"/>
+    <path d="M206 316 Q256 334 306 316" fill="none" stroke="#c98a6a" stroke-width="3" stroke-linecap="round"/>
+
+    <g fill="#fff" filter="url(#glow)">
+      <use href="#sparkle" transform="translate(86 250) scale(1.2)"/>
+      <use href="#sparkle" transform="translate(420 330) scale(0.9)"/>
+      <use href="#sparkle" transform="translate(200 110) scale(0.7)"/>
+      <use href="#sparkle" transform="translate(372 150) scale(0.6)"/>
+      <use href="#sparkle" transform="translate(452 440) scale(0.8)"/>
+      <use href="#sparkle" transform="translate(56 390) scale(0.5)"/>
+    </g>
+    <g fill="#fff6d8" filter="url(#soft)">
+      <circle cx="340" cy="190" r="10" opacity="0.5"/>
+      <circle cx="250" cy="330" r="6" opacity="0.25"/>
+      <circle cx="150" cy="500" r="20" opacity="0.3"/>
+    </g>
+    <circle cx="410" cy="96" r="26" fill="#fff" filter="url(#soft)"/>
+
+    <!-- Fake artist signature. -->
+    <path d="M404 486 c4-12 8 2 12-6 s6 8 11-3 c2 6 6 6 9-2 q3 8 9 1 l10-4" fill="none" stroke="#3b2a1a" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+  </g>
+</svg>
+`,d=`
 :host {
   all: initial;
   position: fixed;
@@ -50,47 +287,54 @@
 * { box-sizing: border-box; }
 
 /*
-  The minimized tab: a small white rectangle with a grey border, of which
-  only a 5px sliver shows at the right edge. Hovering slowly slides the
-  rest out; clicking opens the panel. While patches run it stays out,
-  with a spinner. White in dark mode too, so it reads the same everywhere.
+  The minimized tab: a 25px circle holding the logo. Only 4px of it peeks
+  out from the right edge. Hovering creeps it out over 15 seconds until
+  three quarters of the circle shows; leaving tucks it back quickly.
+  Clicking opens the panel. While patches run it pops out, with a
+  spinner. White in dark mode too, so it reads the same everywhere.
 */
 .tab {
+  --size: 25px;
   position: fixed;
   top: 40%;
   right: 0;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  max-width: 220px;
-  padding: 3px 8px 3px 6px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
   border: 1px solid #c7c7cc;
-  border-right: none;
-  border-radius: 0;
+  border-radius: 50%;
   background: #ffffff;
-  color: #1d1d1f;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
-  font: 11px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  font: 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   cursor: pointer;
-  transform: translateX(calc(100% - 5px));
-  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: translateX(calc(var(--size) - 4px));
+  transition: transform 400ms ease, box-shadow 400ms ease;
 }
-/* A wider, invisible hover area, since 5px is hard to hit. */
+/* A wider, invisible hover area, since 4px is hard to hit. */
 .tab::before {
   content: "";
   position: absolute;
-  top: -8px;
-  bottom: -8px;
-  left: -18px;
-  width: 18px;
+  top: -10px;
+  bottom: -10px;
+  left: -20px;
+  width: 24px;
 }
-.tab:hover, .tab:focus-visible, .tab.out { transform: translateX(0); }
-.tab.error { border-color: #b3261e; }
-.tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab:hover, .tab:focus-visible, .tab.out {
+  transform: translateX(calc(var(--size) / 4));
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.28);
+}
+.tab:hover, .tab:focus-visible { transition-duration: 15s, 400ms; }
+.tab.out { transition-duration: 250ms; }
+.tab:active { transform: translateX(calc(var(--size) / 4)) scale(0.9); transition-duration: 100ms; }
+.tab.error { border-color: #b3261e; box-shadow: 0 0 0 2px rgb(179 38 30 / 0.35); }
+.logo { display: grid; place-items: center; width: 100%; height: 100%; }
+.logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .spinner {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
   border: 2px solid #d9d9de;
   border-top-color: #6e6e73;
   border-radius: 50%;
@@ -163,15 +407,15 @@ ul { list-style: none; padding: 0; margin: 0; }
 .patch-name { font-weight: 600; overflow-wrap: anywhere; }
 .patch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .patch-row label { margin: 0; flex: 1; }
-`;function d(e,t={},...n){let r=document.createElement(e);return Object.assign(r,t),r.append(...n),r}function f(){return location.origin+location.pathname}async function p(e,t){try{return await navigator.clipboard.writeText(e),!0}catch{let n=d(`textarea`,{value:e});t.append(n),n.select();let r=document.execCommand(`copy`);return n.remove(),r}}function m(e){let t=d(`div`,{id:`mymonkey-root`}),n=t.attachShadow({mode:`open`});n.append(d(`style`,{textContent:u}));let r=d(`p`,{className:`status`,role:`status`}),a=(e,t)=>{r.textContent=e,r.className=`status${t?` ${t}`:``}`},c=d(`ul`),l=d(`p`,{className:`muted`,textContent:`None yet. Create one below.`});function m(){let t=e.store.list();l.hidden=t.length>0,c.replaceChildren(...t.map(t=>{let n=i(o(t.code),location.href),r=d(`input`,{type:`checkbox`,checked:t.autoRun});r.addEventListener(`change`,()=>{try{e.store.save({...t,autoRun:r.checked}),m()}catch(e){a(`Couldn't save: ${String(e)}`,`error`)}});let s=d(`button`,{type:`button`,textContent:`Run`});s.addEventListener(`click`,()=>D(e.run(t.code),`Ran "${t.name}".`));let c=d(`button`,{type:`button`,className:`link`,textContent:`Delete`});return c.addEventListener(`click`,()=>{confirm(`Delete "${t.name}"?`)&&(e.store.remove(t.id),m(),a(`Deleted "${t.name}".`))}),d(`li`,{className:`patch`},d(`div`,{className:`patch-name`,textContent:t.name}),n?``:d(`div`,{className:`muted`,textContent:`Doesn't match this page, so it won't auto-run here.`}),d(`div`,{className:`patch-row`},d(`label`,{},r,`Auto-run`),s,c))}))}let h=d(`pre`,{textContent:`Loading…`}),g,_=()=>(g??(g=e.loadInstructions().then(e=>(h.textContent=e,e),e=>{throw g=void 0,e})),g),v=d(`p`,{className:`notice`,hidden:!0,textContent:`🔒 mymonkey won't publish this script's source anywhere without your explicit action.`}),y=!1;function b(){if(y||!v.hidden)return;y=!0;let e=()=>{document.visibilityState===`visible`&&(v.hidden=!1,y=!1,document.removeEventListener(`visibilitychange`,e),window.removeEventListener(`focus`,e))};document.addEventListener(`visibilitychange`,e),window.addEventListener(`focus`,e)}let x=d(`button`,{type:`button`,className:`primary`,textContent:`Copy instructions`}),S=d(`details`,{},d(`summary`,{textContent:`Show instructions`}),h);S.addEventListener(`toggle`,()=>{S.open&&_().catch(()=>h.textContent=`Couldn't load the instructions.`)}),x.addEventListener(`click`,async()=>{try{await p(`${await _()}
+`;function f(e,t={},...n){let r=document.createElement(e);return Object.assign(r,t),r.append(...n),r}function p(){return location.origin+location.pathname}async function m(e,t){try{return await navigator.clipboard.writeText(e),!0}catch{let n=f(`textarea`,{value:e});t.append(n),n.select();let r=document.execCommand(`copy`);return n.remove(),r}}function h(e){let t=f(`div`,{id:`mymonkey-root`}),n=t.attachShadow({mode:`open`});n.append(f(`style`,{textContent:d}));let r=f(`p`,{className:`status`,role:`status`}),a=(e,t)=>{r.textContent=e,r.className=`status${t?` ${t}`:``}`},c=f(`ul`),l=f(`p`,{className:`muted`,textContent:`None yet. Create one below.`});function h(){let t=e.store.list();l.hidden=t.length>0,c.replaceChildren(...t.map(t=>{let n=i(o(t.code),location.href),r=f(`input`,{type:`checkbox`,checked:t.autoRun});r.addEventListener(`change`,()=>{try{e.store.save({...t,autoRun:r.checked}),h()}catch(e){a(`Couldn't save: ${String(e)}`,`error`)}});let s=f(`button`,{type:`button`,textContent:`Run`});s.addEventListener(`click`,()=>O(e.run(t.code),`Ran "${t.name}".`));let c=f(`button`,{type:`button`,className:`link`,textContent:`Delete`});return c.addEventListener(`click`,()=>{confirm(`Delete "${t.name}"?`)&&(e.store.remove(t.id),h(),a(`Deleted "${t.name}".`))}),f(`li`,{className:`patch`},f(`div`,{className:`patch-name`,textContent:t.name}),n?``:f(`div`,{className:`muted`,textContent:`Doesn't match this page, so it won't auto-run here.`}),f(`div`,{className:`patch-row`},f(`label`,{},r,`Auto-run`),s,c))}))}let g=f(`pre`,{textContent:`Loading…`}),_,v=()=>(_??(_=e.loadInstructions().then(e=>(g.textContent=e,e),e=>{throw _=void 0,e})),_),y=f(`p`,{className:`notice`,hidden:!0,textContent:`🔒 mymonkey won't publish this script's source anywhere without your explicit action.`}),b=!1;function x(){if(b||!y.hidden)return;b=!0;let e=()=>{document.visibilityState===`visible`&&(y.hidden=!1,b=!1,document.removeEventListener(`visibilitychange`,e),window.removeEventListener(`focus`,e))};document.addEventListener(`visibilitychange`,e),window.addEventListener(`focus`,e)}let S=f(`button`,{type:`button`,className:`primary`,textContent:`Copy instructions`}),C=f(`details`,{},f(`summary`,{textContent:`Show instructions`}),g);C.addEventListener(`toggle`,()=>{C.open&&v().catch(()=>g.textContent=`Couldn't load the instructions.`)}),S.addEventListener(`click`,async()=>{try{await m(`${await v()}
 
 ---
 
-The page I want to change: ${f()}
+The page I want to change: ${p()}
 
-The change I want: `,n)?(a(`Copied. Paste it into your AI chat and finish the last line.`,`ok`),b()):(S.open=!0,a(`Couldn't copy here. Select the instructions below and copy them yourself.`,`error`))}catch{a(`Couldn't load the instructions.`,`error`)}});let C=d(`textarea`,{placeholder:`// ==UserScript==
+The change I want: `,n)?(a(`Copied. Paste it into your AI chat and finish the last line.`,`ok`),x()):(C.open=!0,a(`Couldn't copy here. Select the instructions below and copy them yourself.`,`error`))}catch{a(`Couldn't load the instructions.`,`error`)}});let w=f(`textarea`,{placeholder:`// ==UserScript==
 // @name  …
-// ==/UserScript==`,spellcheck:!1});C.setAttribute(`aria-label`,`Patch code`);let w=d(`input`,{type:`checkbox`}),T=d(`button`,{type:`button`,textContent:`Try it`}),E=d(`button`,{type:`button`,className:`primary`,textContent:`Save`});function D(e,t){e.ok?a(t,`ok`):a(e.error,`error`)}let O;T.addEventListener(`click`,()=>{if(!C.value.trim())return a(`Paste a patch first.`,`error`);let t=e.run(C.value);t.ok&&(O=C.value),D(t,`Ran it on this page. Save it to keep it.`)}),E.addEventListener(`click`,()=>{if(!C.value.trim())return a(`Paste a patch first.`,`error`);let t=o(C.value),n=t.name||`Untitled patch`,r=w.checked&&C.value!==O&&i(t,location.href);try{e.store.save({id:s(),name:n,code:C.value,autoRun:w.checked,savedAt:new Date().toISOString()})}catch(e){return a(`Couldn't save: ${String(e)}`,`error`)}let c=C.value;C.value=``,O=void 0,w.checked=!1,m(),r?D(e.run(c),`Saved "${n}" and ran it.`):a(`Saved "${n}".`,`ok`)});let k=d(`button`,{type:`button`,className:`link close`,textContent:`–`});k.setAttribute(`aria-label`,`Minimize mymonkey`);let A=d(`div`,{className:`panel`},d(`header`,{},d(`strong`,{textContent:`mymonkey`}),k),r,d(`h2`,{textContent:`Patches on this site`}),l,c,d(`h2`,{textContent:`Create a patch`}),d(`ol`,{},d(`li`,{},`Copy the instructions and paste them into any AI chat, like Claude or ChatGPT. Then describe the change you want.`,d(`div`,{className:`actions`},x),S),d(`li`,{},`Paste the code it writes back here.`,C,v)),d(`label`,{},w,e.autoRunLabel),d(`div`,{className:`actions`},T,E));A.setAttribute(`role`,`dialog`),A.setAttribute(`aria-label`,`mymonkey`),A.hidden=!0;let j=d(`span`,{className:`spinner`,hidden:!0}),M=d(`span`,{textContent:`🐒`}),N=d(`span`,{className:`tab-text`,textContent:`mymonkey`}),P=d(`button`,{type:`button`,className:`tab`,hidden:!0},j,M,N);P.setAttribute(`aria-label`,`Open mymonkey`),n.append(A,P);let F=()=>{m(),P.hidden=!0,A.hidden=!1},I=e=>{A.hidden=!0,N.textContent=e,j.hidden=!1,M.hidden=!0,P.classList.add(`out`),P.classList.remove(`error`),P.hidden=!1},L=(e=`mymonkey`,t)=>{A.hidden=!0,N.textContent=e,j.hidden=!0,M.hidden=!1,P.classList.remove(`out`),P.classList.toggle(`error`,t===`error`),P.hidden=!1};return P.addEventListener(`click`,F),k.addEventListener(`click`,()=>L()),A.addEventListener(`keydown`,e=>{e.key===`Escape`&&L()}),document.documentElement.append(t),{show:F,showRunning:I,minimize:L,toggle:()=>A.hidden?F():L(),setStatus:a}}var h=`mymonkey:patches`;function g(e){let t=e;return typeof t==`object`&&!!t&&typeof t.id==`string`&&typeof t.name==`string`&&typeof t.code==`string`&&typeof t.autoRun==`boolean`}function _(){try{let e=JSON.parse(localStorage.getItem(h)??`[]`);return Array.isArray(e)?e.filter(g):[]}catch{return[]}}function v(e){localStorage.setItem(h,JSON.stringify(e))}var y={list:_,save(e){let t=_(),n=t.findIndex(t=>t.id===e.id);n===-1?t.push(e):t[n]=e,v(t)},remove(e){v(_().filter(t=>t.id!==e))}},b=document.currentScript?.src;async function x(){if(b)try{let e=await fetch(new URL(`docs/user/skills/create-patch.md`,b));if(e.ok)return await e.text()}catch{}return`---
+// ==/UserScript==`,spellcheck:!1});w.setAttribute(`aria-label`,`Patch code`);let T=f(`input`,{type:`checkbox`}),E=f(`button`,{type:`button`,textContent:`Try it`}),D=f(`button`,{type:`button`,className:`primary`,textContent:`Save`});function O(e,t){e.ok?a(t,`ok`):a(e.error,`error`)}let k;E.addEventListener(`click`,()=>{if(!w.value.trim())return a(`Paste a patch first.`,`error`);let t=e.run(w.value);t.ok&&(k=w.value),O(t,`Ran it on this page. Save it to keep it.`)}),D.addEventListener(`click`,()=>{if(!w.value.trim())return a(`Paste a patch first.`,`error`);let t=o(w.value),n=t.name||`Untitled patch`,r=T.checked&&w.value!==k&&i(t,location.href);try{e.store.save({id:s(),name:n,code:w.value,autoRun:T.checked,savedAt:new Date().toISOString()})}catch(e){return a(`Couldn't save: ${String(e)}`,`error`)}let c=w.value;w.value=``,k=void 0,T.checked=!1,h(),r?O(e.run(c),`Saved "${n}" and ran it.`):a(`Saved "${n}".`,`ok`)});let A=f(`button`,{type:`button`,className:`link close`,textContent:`–`});A.setAttribute(`aria-label`,`Minimize mymonkey`);let j=f(`div`,{className:`panel`},f(`header`,{},f(`strong`,{textContent:`mymonkey`}),A),r,f(`h2`,{textContent:`Patches on this site`}),l,c,f(`h2`,{textContent:`Create a patch`}),f(`ol`,{},f(`li`,{},`Copy the instructions and paste them into any AI chat, like Claude or ChatGPT. Then describe the change you want.`,f(`div`,{className:`actions`},S),C),f(`li`,{},`Paste the code it writes back here.`,w,y)),f(`label`,{},T,e.autoRunLabel),f(`div`,{className:`actions`},E,D));j.setAttribute(`role`,`dialog`),j.setAttribute(`aria-label`,`mymonkey`),j.hidden=!0;let M=f(`span`,{className:`spinner`,hidden:!0}),N=f(`img`,{alt:``,src:`data:image/svg+xml,${encodeURIComponent(u)}`});N.addEventListener(`error`,()=>N.replaceWith(`🐒`),{once:!0});let P=f(`span`,{className:`logo`},N),F=f(`button`,{type:`button`,className:`tab`,hidden:!0},M,P),I=e=>{F.title=e,F.setAttribute(`aria-label`,e===`mymonkey`?`Open mymonkey`:`mymonkey: ${e}`)};I(`mymonkey`),n.append(j,F);let L=()=>{h(),F.hidden=!0,j.hidden=!1},R=e=>{j.hidden=!0,I(e),M.hidden=!1,P.hidden=!0,F.classList.add(`out`),F.classList.remove(`error`),F.hidden=!1},z=(e=`mymonkey`,t)=>{j.hidden=!0,I(e),M.hidden=!0,P.hidden=!1,F.classList.remove(`out`),F.classList.toggle(`error`,t===`error`),F.hidden=!1};return F.addEventListener(`click`,L),A.addEventListener(`click`,()=>z()),j.addEventListener(`keydown`,e=>{e.key===`Escape`&&z()}),document.documentElement.append(t),{show:L,showRunning:R,minimize:z,toggle:()=>j.hidden?L():z(),setStatus:a}}var g=`mymonkey:patches`;function _(e){let t=e;return typeof t==`object`&&!!t&&typeof t.id==`string`&&typeof t.name==`string`&&typeof t.code==`string`&&typeof t.autoRun==`boolean`}function v(){try{let e=JSON.parse(localStorage.getItem(g)??`[]`);return Array.isArray(e)?e.filter(_):[]}catch{return[]}}function y(e){localStorage.setItem(g,JSON.stringify(e))}var b={list:v,save(e){let t=v(),n=t.findIndex(t=>t.id===e.id);n===-1?t.push(e):t[n]=e,y(t)},remove(e){y(v().filter(t=>t.id!==e))}},x=document.currentScript?.src;async function S(){if(x)try{let e=await fetch(new URL(`docs/user/skills/create-patch.md`,x));if(e.ok)return await e.text()}catch{}return`---
 name: create-patch
 description: Write a mymonkey patch, a userscript that changes how a website looks or works, from a plain-language request.
 ---
@@ -282,4 +526,4 @@ The request: "hide the Shorts shelf on the YouTube home page."
   document.head.append(style);
 })();
 \`\`\`
-`}var S=250,C=e=>new Promise(t=>setTimeout(t,e)),w=()=>new Promise(e=>{requestAnimationFrame(()=>setTimeout(e,0)),setTimeout(e,100)});function T(){return document.readyState===`complete`?Promise.resolve():new Promise(e=>{addEventListener(`load`,()=>e(),{once:!0}),setTimeout(e,3e3)})}var E=e=>e===1?`1 patch`:`${e} patches`;(async function(){if(window.__mymonkey){window.__mymonkey.toggle();return}let e=y,t=m({store:e,loadInstructions:x,run:l,autoRunLabel:`Run it automatically each time I click the mymonkey bookmark on this site`});window.__mymonkey=t;let n=e.list().filter(e=>e.autoRun&&i(o(e.code),location.href));if(n.length===0){t.show();return}t.showRunning(`Running ${E(n.length)}…`);let r=performance.now();await w(),await T();let a=[],s=[];for(let e of n){let t=l(e.code);t.ok?a.push(e.name):s.push(`"${e.name}": ${t.error}`)}await C(S-(performance.now()-r)),s.length?(t.setStatus(`Couldn't run ${s.join(` `)}`,`error`),t.minimize(`${E(s.length)} failed. Open for details.`,`error`)):(t.setStatus(`Ran ${E(a.length)}: ${a.join(`, `)}.`,`ok`),t.minimize(`Ran ${E(a.length)}`,`ok`))})()})();
+`}var C=250,w=e=>new Promise(t=>setTimeout(t,e)),T=()=>new Promise(e=>{requestAnimationFrame(()=>setTimeout(e,0)),setTimeout(e,100)});function E(){return document.readyState===`complete`?Promise.resolve():new Promise(e=>{addEventListener(`load`,()=>e(),{once:!0}),setTimeout(e,3e3)})}function D(e=400,t=4e3){return new Promise(n=>{let r,i=()=>{a.disconnect(),clearTimeout(r),clearTimeout(o),n()},a=new MutationObserver(()=>{clearTimeout(r),r=setTimeout(i,e)});a.observe(document.documentElement,{childList:!0,subtree:!0}),r=setTimeout(i,e);let o=setTimeout(i,t)})}var O=[500,1e3,2e3];async function k(e){let t=l(e);for(let n of O){if(t.ok||t.blocked)break;await w(n),t=l(e)}return t}var A=e=>e===1?`1 patch`:`${e} patches`;(async function(){if(window.__mymonkey){window.__mymonkey.toggle();return}let e=b,t=h({store:e,loadInstructions:S,run:l,autoRunLabel:`Run it automatically each time I click the mymonkey bookmark on this site`});window.__mymonkey=t;let n=e.list().filter(e=>e.autoRun&&i(o(e.code),location.href));if(n.length===0){t.show();return}t.showRunning(`Running ${A(n.length)}…`);let r=performance.now();await T(),await E(),await D();let a=[],s=[];for(let e of n){let t=await k(e.code);t.ok?a.push(e.name):s.push(`"${e.name}": ${t.error}`)}await w(C-(performance.now()-r)),s.length?(t.setStatus(`Couldn't run ${s.join(` `)}`,`error`),t.minimize(`${A(s.length)} failed. Open for details.`,`error`)):(t.setStatus(`Ran ${A(a.length)}: ${a.join(`, `)}.`,`ok`),t.minimize(`Ran ${A(a.length)}`,`ok`))})()})();
