@@ -205,7 +205,7 @@ function versionView(info) {
           "jsDelivr can take a while to pick up a new version. Load from GitHub instead for faster updates.";
       } else if (info.source === 'snapshot') {
         tip.textContent = 'It will update once a host loads again.';
-      } else tip.textContent = 'Click the bookmark again after reloading the page to get it.';
+      } else tip.textContent = 'Your browser is fetching it in the background. Reload the page and click the bookmark again to run it.';
       tip.hidden = false;
     },
     (e) => {
