@@ -73,6 +73,15 @@
         text-decoration: none;
         cursor: grab;
       }
+      .bookmarklet.secondary {
+        background: none;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+      }
+      h3 {
+        font-size: 15px;
+        margin: 20px 0 0;
+      }
       .muted {
         color: var(--muted);
       }
@@ -103,6 +112,17 @@
           <li>Click <strong>Copy instructions</strong>, paste them into any AI chat, and describe the change you want.</li>
           <li>Paste the code it writes back into mymonkey, then click <strong>Try it</strong> and <strong>Save</strong>.</li>
         </ol>
+        <p class="muted">
+          This bookmark always runs the latest mymonkey. Its version shows, tiny, in the page's bottom-left corner.
+        </p>
+        <h3>Debug build</h3>
+        <p>
+          <a class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
+        </p>
+        <p class="muted">
+          Runs mymonkey's source exactly as it is on GitHub, unbundled and unminified, with its comments and JSDoc
+          types, so you can read and step through it in your browser's dev tools.
+        </p>
         <p class="muted">
           Patches are saved in that site's storage in your browser. One you mark to run automatically runs each time you
           click the bookmark on that site. Some sites block bookmarklets, and patches can't run before you click.
