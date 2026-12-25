@@ -67,7 +67,10 @@ function pagesFiles() {
     generateBundle() {
       const installPage = readFileSync('bookmarklet/install.html', 'utf8')
         .replace('__BOOKMARKLET_HREF__', escapeAttribute(bookmarkletHref('mymonkey.js', 'text/javascript')))
-        .replace('__DEBUG_BOOKMARKLET_HREF__', escapeAttribute(bookmarkletHref('debug/bookmarklet/main.js', 'module')));
+        .replace('__DEBUG_BOOKMARKLET_HREF__', escapeAttribute(bookmarkletHref('debug/bookmarklet/main.js', 'module')))
+        // For the page to make a bookmarklet per published version. `<` is
+        // escaped so nothing in it can close the <script> it sits in.
+        .replace('__BOOKMARKLET_CONFIG__', JSON.stringify({ loader: loaderCode(), pagesUrl }).replace(/</g, '\\u003c'));
       /** @type {Record<string, string>} */
       const files = {
         'index.html': installPage,
