@@ -2,13 +2,18 @@
 // .output/pages. scripts/deploy-pages.sh publishes that folder to GitHub
 // Pages. Set MYMONKEY_PAGES_URL to host it somewhere else.
 import { readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig } from 'vite';
 
-const pagesUrl = process.env.MYMONKEY_PAGES_URL ?? 'https://devinrhode2.github.io/mymonkey/';
+/** @import { Plugin } from 'vite' */
+
+const pagesUrl = process.env['MYMONKEY_PAGES_URL'] ?? 'https://devinrhode2.github.io/mymonkey/';
 const scriptUrl = new URL('mymonkey.js', pagesUrl).href;
 
-/** bookmarklet/loader.js as a javascript: link. */
-function bookmarkletHref(): string {
+/**
+ * bookmarklet/loader.js as a javascript: link.
+ * @returns {string}
+ */
+function bookmarkletHref() {
   const code = readFileSync('bookmarklet/loader.js', 'utf8')
     .split('\n')
     .map((line) => line.trim())
@@ -18,13 +23,17 @@ function bookmarkletHref(): string {
   return `javascript:${encodeURIComponent(code)}`;
 }
 
-/** Adds the install page and the files the bundle fetches at runtime. */
-function pagesFiles(): Plugin {
+/**
+ * Adds the install page and the files the bundle fetches at runtime.
+ * @returns {Plugin}
+ */
+function pagesFiles() {
   return {
     name: 'mymonkey-pages-files',
     generateBundle() {
       const href = bookmarkletHref().replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-      const files: Record<string, string> = {
+      /** @type {Record<string, string>} */
+      const files = {
         'index.html': readFileSync('bookmarklet/install.html', 'utf8').replace('__BOOKMARKLET_HREF__', href),
         'logo.svg': readFileSync('assets/logo.svg', 'utf8'),
         'docs/user/skills/create-patch.md': readFileSync('docs/user/skills/create-patch.md', 'utf8'),
@@ -46,7 +55,7 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'es2020',
     lib: {
-      entry: 'bookmarklet/main.ts',
+      entry: 'bookmarklet/main.js',
       formats: ['iife'],
       name: 'mymonkey',
       fileName: () => 'mymonkey.js',
