@@ -7,9 +7,13 @@
 // edge. With none to run, or when one fails, it opens the panel. Clicking
 // it again toggles the panel.
 //
-// It's bundled into one classic script two ways: mymonkey.js, minified,
-// and mymonkey.debug.js, unminified with JSDoc comments and an inline
-// source map back to the repo's files. Each sits next to docs/ and assets/.
+// It's bundled into one classic script two ways, published on the prod
+// branch: bookmarklet/minified/mymonkey.js, and bookmarklet/debug/mymonkey.js,
+// unminified with JSDoc comments and an inline source map back to the
+// repo's files. Bookmarklets made before 0.3.0 load mymonkey.js and
+// mymonkey.debug.js instead, next to docs/ and assets/, which stay
+// published so those bookmarks keep working. The bookmarklet also
+// embeds a snapshot of the minified build, to run when no host loads.
 import { patchMatchesUrl } from '../core/match.js';
 import { parseMetadata } from '../core/metadata.js';
 import { runPatch } from '../core/patches.js';
@@ -23,25 +27,47 @@ import { localStoragePatchStore } from './storage.js';
  * @import { Panel, StatusKind } from '../ui/panel.js'
  */
 
-/** `__mymonkey` holds the panel once mounted, so clicking the bookmark again toggles it. */
-const globals = /** @type {Window & { __mymonkey?: Panel }} */ (window);
+/**
+ * `__mymonkey` holds the panel once mounted, so clicking the bookmark
+ * again toggles it. `__mymonkeySnapshot` is set by the bookmarklet when
+ * it runs its embedded snapshot: the root to fetch docs/ and assets/ from.
+ */
+const globals = /** @type {Window & { __mymonkey?: Panel, __mymonkeySnapshot?: string }} */ (window);
 
 // Read now: currentScript is only set while this file first runs.
 const script = document.currentScript instanceof HTMLScriptElement ? document.currentScript : undefined;
-if (!script) throw new Error('mymonkey has to be loaded with a <script> tag, as the bookmarklet does.');
+const snapshotRoot = globals.__mymonkeySnapshot;
+delete globals.__mymonkeySnapshot;
+
+/** Where this build came from, or undefined when it's the embedded snapshot. */
+const scriptUrl = script ? new URL(script.src) : undefined;
+if (!scriptUrl && !snapshotRoot) {
+  throw new Error('mymonkey has to be loaded with a <script> tag or embedded, as the bookmarklet does.');
+}
 
 /** The root of this build's files: where docs/ and assets/ are. */
-const baseUrl = new URL('.', script.src);
+const baseUrl = scriptUrl
+  ? new URL(/\/bookmarklet\/[^/]+\/mymonkey\.js$/.test(scriptUrl.pathname) ? '../../' : '.', scriptUrl)
+  : new URL(snapshotRoot ?? '');
+
+/** Which host it came from, for the version label. */
+function source() {
+  if (!scriptUrl) return 'snapshot';
+  if (scriptUrl.hostname === 'cdn.jsdelivr.net') return 'jsDelivr';
+  if (scriptUrl.hostname.endsWith('.github.io')) return 'GitHub';
+  return scriptUrl.host;
+}
 
 /**
  * The version, and which kind of bookmarklet loaded it: "pinned" when it
  * came from /v/<version>/ rather than the auto-updating root, "debug" for
- * the unminified build.
+ * the unminified build, then the host it came from.
  */
 const versionLabel = [
   VERSION,
   ...(baseUrl.pathname.includes(`/v/${VERSION}/`) ? ['pinned'] : []),
-  ...(new URL(script.src).pathname.endsWith('/mymonkey.debug.js') ? ['debug'] : []),
+  ...(/\/(bookmarklet\/debug\/mymonkey|mymonkey\.debug)\.js$/.test(scriptUrl?.pathname ?? '') ? ['debug'] : []),
+  source(),
 ].join(' ');
 
 /**
