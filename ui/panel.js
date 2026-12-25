@@ -5,8 +5,6 @@
 //
 // Everything is built with DOM calls, never innerHTML, so the panel works
 // on sites that enforce Trusted Types and patch names can't inject markup.
-/// <reference types="vite/client" />
-import logoSvg from '../assets/logo.svg?raw';
 import { patchMatchesUrl } from '../core/match.js';
 import { parseMetadata } from '../core/metadata.js';
 import { newPatchId } from '../core/patches.js';
@@ -26,6 +24,7 @@ import { panelStyles } from './styles.js';
  * @property {() => Promise<string>} loadInstructions The create-patch instructions to give the user's AI.
  * @property {(code: string) => RunResult} run
  * @property {string} autoRunLabel Words for the auto-run checkbox, which differ per build.
+ * @property {string} logoUrl
  */
 
 /**
@@ -216,7 +215,7 @@ export function mountPanel(options) {
   const copyButton = h('button', { type: 'button', className: 'primary', textContent: 'Copy instructions' });
   const details = h('details', {}, h('summary', { textContent: 'Show instructions' }), instructionsText);
   details.addEventListener('toggle', () => {
-    if (details.open) getInstructions().catch(() => (instructionsText.textContent = "Couldn't load the instructions."));
+    if (details.open) getInstructions().catch((e) => (instructionsText.textContent = `Couldn't load the instructions: ${String(e)}`));
   });
   copyButton.addEventListener('click', async () => {
     try {
@@ -229,8 +228,8 @@ export function mountPanel(options) {
         details.open = true;
         setStatus("Couldn't copy here. Select the instructions below and copy them yourself.", 'error');
       }
-    } catch {
-      setStatus("Couldn't load the instructions.", 'error');
+    } catch (e) {
+      setStatus(`Couldn't load the instructions: ${String(e)}`, 'error');
     }
   });
 
@@ -321,9 +320,8 @@ export function mountPanel(options) {
   panel.hidden = true;
 
   // The minimized tab.
-  // The logo, as a data URL built in, so it needs no request. A site
-  // whose security settings block data: images gets the emoji instead.
-  const logo = h('img', { alt: '', src: `data:image/svg+xml,${encodeURIComponent(logoSvg)}` });
+  // A site whose security settings block outside images gets the emoji instead.
+  const logo = h('img', { alt: '', src: options.logoUrl });
   logo.addEventListener('error', () => logo.replaceWith('🐒'), { once: true });
   const tabIcon = h('span', { className: 'logo' }, logo);
   const tab = h('button', { type: 'button', className: 'tab', hidden: true }, tabIcon);

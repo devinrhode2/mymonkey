@@ -6,8 +6,12 @@
 // to auto-run here, first thing, then minimizes to a tiny tab at the
 // edge. With none to run, or when one fails, it opens the panel. Clicking
 // it again toggles the panel.
-/// <reference types="vite/client" />
-import bundledInstructions from '../docs/user/skills/create-patch.md?raw';
+//
+// This file runs two ways. The normal build bundles it into one classic
+// script, mymonkey.js, next to docs/ and assets/. The debug build serves
+// the repo's files as they are and loads this one as a module, from
+// bookmarklet/. So it uses only what browsers run natively: no imports of
+// non-JS files, and every import is a relative path.
 import { patchMatchesUrl } from '../core/match.js';
 import { parseMetadata } from '../core/metadata.js';
 import { runPatch } from '../core/patches.js';
@@ -23,25 +27,28 @@ import { localStoragePatchStore } from './storage.js';
 /** `__mymonkey` holds the panel once mounted, so clicking the bookmark again toggles it. */
 const globals = /** @type {Window & { __mymonkey?: Panel }} */ (window);
 
-// Read now: currentScript is only set while this file first runs.
-const scriptUrl = document.currentScript instanceof HTMLScriptElement ? document.currentScript.src : undefined;
+// Read now: currentScript is only set while a classic script first runs.
+// A module has none, which is how the debug build tells itself apart.
+const bundledScript = document.currentScript instanceof HTMLScriptElement ? document.currentScript : undefined;
+
+/** The root of this build's files: where docs/ and assets/ are. */
+const baseUrl = bundledScript ? new URL('.', bundledScript.src) : new URL('../', moduleUrl());
+
+/** Where this file was loaded from, when it runs as a module. Only called then. */
+function moduleUrl() {
+  return import.meta.url;
+}
 
 /**
- * Fetch the latest instructions from where this script came from, so
- * they can improve without a new build. Fall back to the copy built in,
- * for sites whose security settings block the request.
+ * Fetch the instructions from where this script came from, so they can
+ * improve without a new build. Failures throw, for the panel to show.
  * @returns {Promise<string>}
  */
 async function loadInstructions() {
-  if (scriptUrl) {
-    try {
-      const res = await fetch(new URL('docs/user/skills/create-patch.md', scriptUrl));
-      if (res.ok) return await res.text();
-    } catch {
-      // Use the built-in copy.
-    }
-  }
-  return bundledInstructions;
+  const url = new URL('docs/user/skills/create-patch.md', baseUrl);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} returned ${res.status} ${res.statusText}`);
+  return res.text();
 }
 
 /** @param {number} n */
@@ -96,6 +103,7 @@ function start() {
     loadInstructions,
     run: runPatch,
     autoRunLabel: 'Run it automatically each time I click the mymonkey bookmark on this site',
+    logoUrl: new URL('assets/logo.svg', baseUrl).href,
   });
   globals.__mymonkey = panel;
 
