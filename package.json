@@ -1,6 +1,6 @@
 {
   "name": "mymonkey",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Describe a change to any website and get a userscript that makes it.",
   "type": "module",
