@@ -48,7 +48,7 @@ site=$tmp/site
 # the install page and files only it uses).
 mkdir -p "$site/v/$version"
 cp -R .output/pages/. "$site/"
-for path in mymonkey.js assets docs debug; do
+for path in mymonkey.js mymonkey.debug.js assets docs; do
   cp -R ".output/pages/$path" "$site/v/$version/"
 done
 
