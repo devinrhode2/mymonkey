@@ -1,0 +1,18 @@
+// mymonkey's site on Cloudflare: a Worker that only serves static files,
+// a copy of the gh-pages branch that scripts/deploy-pages.sh puts in
+// .output/cloudflare. Static files are free to serve on Workers.
+//
+// Pending (see the README): the Cloudflare account and the domain. Once
+// they exist, set account_id, uncomment routes with the domain, and set
+// cloudflareUrl in vite.bookmarklet.config.js to https://<domain>/.
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "mymonkey",
+  "compatibility_date": "2026-12-01",
+  // Not a secret: it's in every dashboard URL.
+  // "account_id": "<account id>",
+  "assets": {
+    "directory": "./.output/cloudflare",
+  },
+  // "routes": [{ "pattern": "<domain>", "custom_domain": true }],
+}
