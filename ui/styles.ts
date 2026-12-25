@@ -138,6 +138,7 @@ pre {
   max-height: 200px;
   overflow: auto;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
   background: var(--field);
   border-radius: 8px;
@@ -152,6 +153,7 @@ input[type="checkbox"] { margin-top: 3px; accent-color: var(--accent); }
 .status.ok { color: var(--ok); }
 .status.error { color: var(--err); }
 .muted { color: var(--muted); }
+a { color: var(--accent); }
 .notice { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 ul { list-style: none; padding: 0; margin: 0; }
 .patch { border-top: 1px solid var(--line); padding: 8px 0; }

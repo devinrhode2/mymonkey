@@ -53,8 +53,9 @@ function runAutoRuns(store: PatchStore): { message: string; kind: 'ok' | 'error'
     autoRuns = store
       .list()
       .filter((patch) => patch.autoRun && patchMatchesUrl(parseMetadata(patch.code), location.href));
-  } catch (e) {
-    return { message: `Couldn't read the saved patches: ${String(e)}`, kind: 'error' };
+  } catch {
+    // Run nothing. The panel opens and shows why in its list of patches.
+    return undefined;
   }
   if (autoRuns.length === 0) return undefined;
 
@@ -87,8 +88,8 @@ function start() {
   });
   window.__mymonkey = panel;
 
-  // Nothing ran: open the panel. Something failed: open it with the error.
-  // All ran: get out of the way.
+  // Nothing ran, or the patches couldn't be read: open the panel.
+  // Something failed: open it with the error. All ran: get out of the way.
   if (!autoRun) return panel.show();
   panel.setStatus(autoRun.message, autoRun.kind);
   if (autoRun.kind === 'error') panel.show();

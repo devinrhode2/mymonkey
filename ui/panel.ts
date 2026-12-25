@@ -10,6 +10,7 @@ import logoSvg from '../assets/logo.svg?raw';
 import { patchMatchesUrl } from '../core/match.ts';
 import { parseMetadata } from '../core/metadata.ts';
 import { newPatchId, type Patch, type PatchStore, type RunResult } from '../core/patches.ts';
+import { StoredDataError } from '../core/stored-data.ts';
 import { panelStyles } from './styles.ts';
 
 export interface PanelOptions {
@@ -65,6 +66,28 @@ async function copyText(text: string, root: ShadowRoot): Promise<boolean> {
   }
 }
 
+/**
+ * Why the saved patches couldn't be read. Malformed data gets a short
+ * message, the full error behind a toggle, and a link to report it.
+ */
+function readErrorView(e: unknown): Node {
+  if (!(e instanceof StoredDataError)) {
+    return h('p', { className: 'status error', textContent: `Couldn't read the saved patches: ${String(e)}` });
+  }
+  return h(
+    'div',
+    {},
+    h('p', { className: 'status error', textContent: `${e.message}.` }),
+    h('details', {}, h('summary', { textContent: 'Show full error' }), h('pre', { textContent: e.details })),
+    h(
+      'p',
+      { className: 'muted' },
+      h('a', { href: e.issueUrl, target: '_blank', rel: 'noopener noreferrer', textContent: 'File a GitHub issue' }),
+      " (it won't include your patch code)",
+    ),
+  );
+}
+
 export function mountPanel(options: PanelOptions): Panel {
   const host = h('div', { id: 'mymonkey-root' });
   const root = host.attachShadow({ mode: 'open' });
@@ -79,6 +102,7 @@ export function mountPanel(options: PanelOptions): Panel {
   // Saved patches.
   const list = h('ul');
   const empty = h('p', { className: 'muted', textContent: 'None yet. Create one below.' });
+  const listError = h('div', { hidden: true });
 
   function renderList() {
     let patches: Patch[];
@@ -86,13 +110,12 @@ export function mountPanel(options: PanelOptions): Panel {
       patches = options.store.list();
     } catch (e) {
       list.replaceChildren();
-      empty.hidden = false;
-      empty.className = 'status error';
-      empty.textContent = `Couldn't read the saved patches: ${String(e)}`;
+      empty.hidden = true;
+      listError.replaceChildren(readErrorView(e));
+      listError.hidden = false;
       return;
     }
-    empty.className = 'muted';
-    empty.textContent = 'None yet. Create one below.';
+    listError.hidden = true;
     empty.hidden = patches.length > 0;
     list.replaceChildren(
       ...patches.map((patch) => {
@@ -249,6 +272,7 @@ export function mountPanel(options: PanelOptions): Panel {
     status,
     h('h2', { textContent: 'Patches on this site' }),
     empty,
+    listError,
     list,
     h('h2', { textContent: 'Create a patch' }),
     h(

@@ -14,4 +14,4 @@ This repo keeps a trace of Devin's thinking as it changes direction. Git history
 
 # Code
 
-- **Stored data is a database.** The data we keep in the user's browser (localStorage now, extension storage later) is validated strictly, and when its format changes, a zod error shows up and we write a migration from the old format to the new one, the way database migrations work. Read [docs/contributor/stored-data.md](docs/contributor/stored-data.md) before changing anything that's stored.
+- **Stored data is a database.** The data we keep in the user's browser (localStorage now, extension storage later) is validated strictly with valibot, and when its format changes, a validation error shows up and we write a migration from the old format to the new one, the way database migrations work. Read [docs/contributor/stored-data.md](docs/contributor/stored-data.md) before changing anything that's stored.
