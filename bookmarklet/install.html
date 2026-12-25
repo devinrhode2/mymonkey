@@ -145,7 +145,7 @@
       <section class="needs-compat">
         <h2>Bookmarklet</h2>
         <p>Drag this button to your bookmarks bar:</p>
-        <p><a class="bookmarklet" href="__BOOKMARKLET_HREF__">mymonkey</a></p>
+        <p><a id="bookmarklet" class="bookmarklet" href="__BOOKMARKLET_HREF__">mymonkey</a></p>
         <ol>
           <li>Go to the site you want to change and click the <strong>mymonkey</strong> bookmark.</li>
           <li>Click <strong>Copy instructions</strong>, paste them into any AI chat, and describe the change you want.</li>
@@ -163,11 +163,11 @@
         </ul>
         <h3>Debug build</h3>
         <p>
-          <a id="debug-bookmarklet" class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
+          <a class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
         </p>
         <p class="muted">
-          Runs mymonkey's source exactly as it is on GitHub, unbundled and unminified, with its comments and JSDoc
-          types, so you can read and step through it in your browser's dev tools.
+          Runs mymonkey unminified, with its JSDoc comments and types, and a source map that shows its files exactly as
+          they are on GitHub, so you can read and step through it in your browser's dev tools.
         </p>
         <p class="muted">
           Patches are saved in that site's storage in your browser. One you mark to run automatically runs each time you
@@ -186,12 +186,11 @@
       </p>
     </main>
     <!--
-      Browser compatibility check: run the debug bookmarklet's own code here,
-      exactly as clicking it would, since it needs ES modules and the rest of
-      what mymonkey uses. It works if mymonkey mounts its (hidden) panel. It
-      fails on a script error, the loader's "couldn't load" alert, or nothing
-      after 20 seconds, which is what a browser without ES modules does.
-      Written in ES5, so it still runs, and reports, in browsers that old.
+      Browser compatibility check: run the bookmarklet's own code here,
+      exactly as clicking it would. It works if mymonkey mounts its (hidden)
+      panel. It fails on a script error from mymonkey.js, the loader's
+      "couldn't load" alert, or nothing after 20 seconds. Written in ES5, so
+      it still runs, and reports, in browsers too old for mymonkey.
     -->
     <script>
       (function () {
@@ -217,7 +216,7 @@
         }
 
         function onError(event) {
-          if (event.filename && event.filename.indexOf('/debug/') !== -1) {
+          if (event.filename && event.filename.indexOf('/mymonkey.js') !== -1) {
             finish(event.message + '\n    at ' + event.filename + ':' + event.lineno + ':' + event.colno);
           }
         }
@@ -230,10 +229,10 @@
           if (window.__mymonkey) finish();
         }, 50);
         timer = setTimeout(function () {
-          finish("mymonkey's ES modules never ran. This browser may not support them.");
+          finish("mymonkey didn't start within 20 seconds.");
         }, 20000);
         try {
-          var href = document.getElementById('debug-bookmarklet').getAttribute('href');
+          var href = document.getElementById('bookmarklet').getAttribute('href');
           new Function(decodeURIComponent(href.slice('javascript:'.length)))();
         } catch (e) {
           finish(String(e));
@@ -243,48 +242,54 @@
 
     <!-- The loader and where builds live, for making pinned bookmarklets. -->
     <script type="application/json" id="bookmarklet-config">__BOOKMARKLET_CONFIG__</script>
-    <script type="module">
-      /** @type {{ loader: string, pagesUrl: string }} */
-      const { loader, pagesUrl } = JSON.parse(document.getElementById('bookmarklet-config').textContent);
-      const list = document.getElementById('versions');
+    <script>
+      (async () => {
+        /** @type {{ loader: string, pagesUrl: string }} */
+        const { loader, pagesUrl } = JSON.parse(document.getElementById('bookmarklet-config').textContent);
+        const list = document.getElementById('versions');
+        // 0.1.0 and 0.1.1 had debug builds made of ES modules, which this
+        // page's loader no longer loads, so they're listed without one.
+        const noDebugBuild = ['0.1.0', '0.1.1'];
 
-      /**
-       * A draggable bookmarklet link.
-       * @param {string} text
-       * @param {string} path Where its script is, relative to pagesUrl.
-       * @param {'text/javascript' | 'module'} type
-       * @param {string} className
-       */
-      function bookmarklet(text, path, type, className) {
-        const code = loader.replace('__SCRIPT_URL__', new URL(path, pagesUrl).href).replace('__SCRIPT_TYPE__', type);
-        const a = document.createElement('a');
-        a.className = className;
-        a.textContent = text;
-        a.href = `javascript:${encodeURIComponent(code)}`;
-        return a;
-      }
+        /**
+         * A draggable bookmarklet link.
+         * @param {string} text
+         * @param {string} path Where its script is, relative to pagesUrl.
+         * @param {string} className
+         */
+        function bookmarklet(text, path, className) {
+          const code = loader.replace('__SCRIPT_URL__', new URL(path, pagesUrl).href);
+          const a = document.createElement('a');
+          a.className = className;
+          a.textContent = text;
+          a.href = `javascript:${encodeURIComponent(code)}`;
+          return a;
+        }
 
-      try {
-        const res = await fetch('versions.json');
-        if (!res.ok) throw new Error(`versions.json returned ${res.status} ${res.statusText}`);
-        /** @type {string[]} Newest first. */
-        const versions = await res.json();
-        if (versions.length === 0) list.replaceChildren('No versions published yet.');
-        else
-          list.replaceChildren(
-            ...versions.map((version) => {
-              const li = document.createElement('li');
-              li.append(
-                bookmarklet(`mymonkey ${version}`, `v/${version}/mymonkey.js`, 'text/javascript', 'bookmarklet small'),
-                ' ',
-                bookmarklet(`mymonkey ${version} debug`, `v/${version}/debug/bookmarklet/main.js`, 'module', 'bookmarklet small secondary'),
-              );
-              return li;
-            }),
-          );
-      } catch (e) {
-        list.replaceChildren(`Couldn't load the list of versions: ${e}`);
-      }
+        try {
+          const res = await fetch('versions.json');
+          if (!res.ok) throw new Error(`versions.json returned ${res.status} ${res.statusText}`);
+          /** @type {string[]} Newest first. */
+          const versions = await res.json();
+          if (versions.length === 0) list.replaceChildren('No versions published yet.');
+          else
+            list.replaceChildren(
+              ...versions.map((version) => {
+                const li = document.createElement('li');
+                li.append(bookmarklet(`mymonkey ${version}`, `v/${version}/mymonkey.js`, 'bookmarklet small'));
+                if (!noDebugBuild.includes(version)) {
+                  li.append(
+                    ' ',
+                    bookmarklet(`mymonkey ${version} debug`, `v/${version}/mymonkey.debug.js`, 'bookmarklet small secondary'),
+                  );
+                }
+                return li;
+              }),
+            );
+        } catch (e) {
+          list.replaceChildren(`Couldn't load the list of versions: ${e}`);
+        }
+      })();
     </script>
   </body>
 </html>

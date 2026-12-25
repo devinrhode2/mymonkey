@@ -7,11 +7,9 @@
 // edge. With none to run, or when one fails, it opens the panel. Clicking
 // it again toggles the panel.
 //
-// This file runs two ways. The normal build bundles it into one classic
-// script, mymonkey.js, next to docs/ and assets/. The debug build serves
-// the repo's files as they are and loads this one as a module, from
-// bookmarklet/. So it uses only what browsers run natively: no imports of
-// non-JS files, and every import is a relative path.
+// It's bundled into one classic script two ways: mymonkey.js, minified,
+// and mymonkey.debug.js, unminified with JSDoc comments and an inline
+// source map back to the repo's files. Each sits next to docs/ and assets/.
 import { patchMatchesUrl } from '../core/match.js';
 import { parseMetadata } from '../core/metadata.js';
 import { runPatch } from '../core/patches.js';
@@ -28,27 +26,22 @@ import { localStoragePatchStore } from './storage.js';
 /** `__mymonkey` holds the panel once mounted, so clicking the bookmark again toggles it. */
 const globals = /** @type {Window & { __mymonkey?: Panel }} */ (window);
 
-// Read now: currentScript is only set while a classic script first runs.
-// A module has none, which is how the debug build tells itself apart.
-const bundledScript = document.currentScript instanceof HTMLScriptElement ? document.currentScript : undefined;
+// Read now: currentScript is only set while this file first runs.
+const script = document.currentScript instanceof HTMLScriptElement ? document.currentScript : undefined;
+if (!script) throw new Error('mymonkey has to be loaded with a <script> tag, as the bookmarklet does.');
 
 /** The root of this build's files: where docs/ and assets/ are. */
-const baseUrl = bundledScript ? new URL('.', bundledScript.src) : new URL('../', moduleUrl());
-
-/** Where this file was loaded from, when it runs as a module. Only called then. */
-function moduleUrl() {
-  return import.meta.url;
-}
+const baseUrl = new URL('.', script.src);
 
 /**
  * The version, and which kind of bookmarklet loaded it: "pinned" when it
  * came from /v/<version>/ rather than the auto-updating root, "debug" for
- * the unbundled source.
+ * the unminified build.
  */
 const versionLabel = [
   VERSION,
   ...(baseUrl.pathname.includes(`/v/${VERSION}/`) ? ['pinned'] : []),
-  ...(bundledScript ? [] : ['debug']),
+  ...(new URL(script.src).pathname.endsWith('/mymonkey.debug.js') ? ['debug'] : []),
 ].join(' ');
 
 /**

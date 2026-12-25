@@ -4,4 +4,4 @@
 // pre-push hook checks.
 
 /** Major.minor.patch, each part up to 3 digits. */
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';

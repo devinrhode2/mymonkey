@@ -2,9 +2,7 @@
 // the stored data doesn't match it. Other tools, or the user in DevTools,
 // can change this data, so it's checked on every read. When the format
 // changes, migrate it; see docs/contributor/stored-data.md.
-// A relative path to valibot's ES module, rather than the bare 'valibot',
-// so browsers can load it unbundled in the debug build too.
-import * as v from '../node_modules/valibot/dist/index.mjs';
+import * as v from 'valibot';
 
 export const PatchSchema = v.strictObject({
   id: v.string(),

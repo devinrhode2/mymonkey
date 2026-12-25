@@ -64,7 +64,7 @@ The code is JavaScript with JSDoc type annotations, type-checked by `tsc` agains
 
 Each build also comes as a debug build:
 
-- **Bookmarklet:** the debug bookmarklet loads the repo's files exactly as they are, as ES modules: unbundled, unminified, comments and types included. `.output/pages/debug/` holds them.
+- **Bookmarklet:** the debug bookmarklet loads `mymonkey.debug.js`, unminified, with JSDoc comments and an inline source map of the repo's files, exactly as they are.
 - **Extensions:** `pnpm build:debug` and `pnpm build:firefox:debug` build them unminified, with inline source maps back to the source.
 
 ```sh
