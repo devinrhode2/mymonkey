@@ -97,32 +97,66 @@ export const panelStyles = `
 /*
   The version, in the bottom-left corner like the browser's link-address
   box, but tiny: 4px tall. It's laid out at 8px and scaled down by half,
-  since browsers can enforce a minimum font size. Hovering scales it up
-  to a readable 11px. min-width fits the longest version, 999.999.999,
-  so the box doesn't change size between versions.
+  since browsers can enforce a minimum font size. min-width fits the
+  longest version, 999.999.999, so the box doesn't change size between
+  versions. When a newer version is out it grows to 6px and gets a yellow
+  dot. Hovering grows it a little more; clicking opens the manager.
 */
 .version {
   position: fixed;
   left: 0;
   bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
   box-sizing: border-box;
   height: 8px;
   min-width: calc(11ch + 4px);
+  margin: 0;
   padding: 0 2px;
   border: 1px solid #dadce0;
   border-left: none;
   border-bottom: none;
-  border-top-right-radius: 3px;
+  border-radius: 0 3px 0 0;
   background: #f1f3f4;
   color: #3c4043;
   font: 7px/7px ui-monospace, SFMono-Regular, Menlo, monospace;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: pointer;
   transform: scale(0.5);
   transform-origin: bottom left;
   transition: transform 150ms ease;
 }
-.version:hover { transform: scale(1.375); }
+.version:hover, .version:focus-visible { transform: scale(0.7); }
+.version.outdated { transform: scale(0.75); }
+.version.outdated:hover, .version.outdated:focus-visible { transform: scale(1); }
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f2b705;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.25);
+}
+.manager .dot { width: 8px; height: 8px; margin-right: 6px; }
+.manager {
+  position: fixed;
+  left: 8px;
+  bottom: 16px;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 16px));
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 10px 14px 12px;
+}
+.manager .facts li { margin: 4px 0; }
+.manager p { margin: 8px 0 0; }
 @media (prefers-color-scheme: dark) {
   .version { background: #35363a; border-color: #5f6368; color: #e8eaed; }
 }

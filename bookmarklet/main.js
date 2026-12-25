@@ -14,6 +14,7 @@
 // mymonkey.debug.js instead, next to docs/ and assets/, which stay
 // published so those bookmarks keep working. The bookmarklet also
 // embeds a snapshot of the minified build, to run when no host loads.
+import * as v from 'valibot';
 import { patchMatchesUrl } from '../core/match.js';
 import { parseMetadata } from '../core/metadata.js';
 import { runPatch } from '../core/patches.js';
@@ -24,7 +25,7 @@ import { localStoragePatchStore } from './storage.js';
 /**
  * @import { PatchStore } from '../core/patches.js'
  * @import { Patch } from '../core/stored-data.js'
- * @import { Panel, StatusKind } from '../ui/panel.js'
+ * @import { Panel, StatusKind, VersionInfo } from '../ui/panel.js'
  */
 
 /**
@@ -50,7 +51,7 @@ const baseUrl = scriptUrl
   ? new URL(/\/bookmarklet\/[^/]+\/mymonkey\.js$/.test(scriptUrl.pathname) ? '../../' : '.', scriptUrl)
   : new URL(snapshotRoot ?? '');
 
-/** Which host it came from, for the version label. */
+/** Which host it came from, for the version manager. */
 function source() {
   if (!scriptUrl) return 'snapshot';
   if (scriptUrl.hostname === 'cdn.jsdelivr.net') return 'jsDelivr';
@@ -58,17 +59,46 @@ function source() {
   return scriptUrl.host;
 }
 
+/** Pinned builds come from /v/<version>/ rather than the site root. */
+const pinned = baseUrl.pathname.includes(`/v/${VERSION}/`);
+
+/** The site root, where versions.json and the install page are. */
+const siteUrl = pinned ? new URL('../../', baseUrl) : baseUrl;
+
 /**
- * The version, and which kind of bookmarklet loaded it: "pinned" when it
- * came from /v/<version>/ rather than the auto-updating root, "debug" for
- * the unminified build, then the host it came from.
+ * The install page. jsDelivr serves HTML as plain text, so for a build
+ * from cdn.jsdelivr.net/gh/<user>/<repo>@<branch>/ it's the same files on
+ * GitHub Pages, at <user>.github.io/<repo>/.
  */
-const versionLabel = [
-  VERSION,
-  ...(baseUrl.pathname.includes(`/v/${VERSION}/`) ? ['pinned'] : []),
-  ...(/\/(bookmarklet\/debug\/mymonkey|mymonkey\.debug)\.js$/.test(scriptUrl?.pathname ?? '') ? ['debug'] : []),
-  source(),
-].join(' ');
+function installUrl() {
+  const jsDelivr = siteUrl.hostname === 'cdn.jsdelivr.net' && siteUrl.pathname.match(/^\/gh\/([^/]+)\/([^/@]+)@/);
+  return jsDelivr ? `https://${jsDelivr[1]}.github.io/${jsDelivr[2]}/` : siteUrl.href;
+}
+
+const VersionsSchema = v.pipe(v.array(v.string()), v.minLength(1));
+
+/**
+ * The newest published version, from versions.json, which lists them
+ * newest first. Fetched fresh, so a new deploy shows right away.
+ * @returns {Promise<string>}
+ */
+async function latestVersion() {
+  const url = new URL(`versions.json?t=${Date.now()}`, siteUrl);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} returned ${res.status} ${res.statusText}`);
+  const [latest = VERSION] = v.parse(VersionsSchema, await res.json());
+  return latest;
+}
+
+/** @type {VersionInfo} */
+const versionInfo = {
+  version: VERSION,
+  pinned,
+  debug: /\/(bookmarklet\/debug\/mymonkey|mymonkey\.debug)\.js$/.test(scriptUrl?.pathname ?? ''),
+  source: source(),
+  latest: latestVersion,
+  installUrl: installUrl(),
+};
 
 /**
  * Fetch the instructions from where this script came from, so they can
@@ -135,7 +165,7 @@ function start() {
     run: runPatch,
     autoRunLabel: 'Run it automatically each time I click the mymonkey bookmark on this site',
     logoUrl: new URL('assets/logo.svg', baseUrl).href,
-    versionLabel,
+    version: versionInfo,
   });
   globals.__mymonkey = panel;
 

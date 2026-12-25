@@ -96,7 +96,7 @@ The version is in `core/version.js`, and `package.json` must match (the pre-push
 - **At `bookmarklet/minified/` and `bookmarklet/debug/`:** the auto-updating bookmarklets load it. This is the default.
 - **Under `v/<version>/`:** pinned bookmarklets load it. Published versions never change, so bump the version before each deploy; the script refuses otherwise.
 
-The install page lists every published version from `versions.json`, so people can pin one or roll back. mymonkey shows its version, tiny, in the page's bottom-left corner, along with where it loaded from (jsDelivr, GitHub or snapshot).
+The install page lists every published version from `versions.json`, so people can pin one or roll back. mymonkey shows its version, tiny, in the page's bottom-left corner, with a yellow dot when a newer one is out. Clicking it opens the version manager, which says whether it's current, how the bookmark updates and where it loaded from, and links to the install page to change that.
 
 To try the bookmarklet locally, build with `MYMONKEY_PAGES_URL=http://localhost:8765/ MYMONKEY_CDN_URL=http://localhost:8766/ pnpm build:bookmarklet`, serve `.output/pages` on both ports, and open it. Stop either server to watch the bookmarklet fall back.
 
