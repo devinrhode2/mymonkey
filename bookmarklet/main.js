@@ -8,27 +8,31 @@
 // it again toggles the panel.
 /// <reference types="vite/client" />
 import bundledInstructions from '../docs/user/skills/create-patch.md?raw';
-import { patchMatchesUrl } from '../core/match.ts';
-import { parseMetadata } from '../core/metadata.ts';
-import { runPatch, type Patch, type PatchStore } from '../core/patches.ts';
-import { mountPanel, type Panel } from '../ui/panel.ts';
-import { localStoragePatchStore } from './storage.ts';
+import { patchMatchesUrl } from '../core/match.js';
+import { parseMetadata } from '../core/metadata.js';
+import { runPatch } from '../core/patches.js';
+import { mountPanel } from '../ui/panel.js';
+import { localStoragePatchStore } from './storage.js';
 
-declare global {
-  interface Window {
-    __mymonkey?: Panel;
-  }
-}
+/**
+ * @import { PatchStore } from '../core/patches.js'
+ * @import { Patch } from '../core/stored-data.js'
+ * @import { Panel, StatusKind } from '../ui/panel.js'
+ */
+
+/** `__mymonkey` holds the panel once mounted, so clicking the bookmark again toggles it. */
+const globals = /** @type {Window & { __mymonkey?: Panel }} */ (window);
 
 // Read now: currentScript is only set while this file first runs.
-const scriptUrl = (document.currentScript as HTMLScriptElement | null)?.src;
+const scriptUrl = document.currentScript instanceof HTMLScriptElement ? document.currentScript.src : undefined;
 
 /**
  * Fetch the latest instructions from where this script came from, so
  * they can improve without a new build. Fall back to the copy built in,
  * for sites whose security settings block the request.
+ * @returns {Promise<string>}
  */
-async function loadInstructions(): Promise<string> {
+async function loadInstructions() {
   if (scriptUrl) {
     try {
       const res = await fetch(new URL('docs/user/skills/create-patch.md', scriptUrl));
@@ -40,15 +44,19 @@ async function loadInstructions(): Promise<string> {
   return bundledInstructions;
 }
 
-const countPatches = (n: number) => (n === 1 ? '1 patch' : `${n} patches`);
+/** @param {number} n */
+const countPatches = (n) => (n === 1 ? '1 patch' : `${n} patches`);
 
 /**
  * Runs the patches set to auto-run on this page, straight from
  * localStorage, before anything else. Returns what to tell the user;
  * errors are shown as they are, so they can go straight to an AI.
+ * @param {PatchStore} store
+ * @returns {{ message: string, kind: StatusKind } | undefined}
  */
-function runAutoRuns(store: PatchStore): { message: string; kind: 'ok' | 'error' } | undefined {
-  let autoRuns: Patch[];
+function runAutoRuns(store) {
+  /** @type {Patch[]} */
+  let autoRuns;
   try {
     autoRuns = store
       .list()
@@ -59,8 +67,10 @@ function runAutoRuns(store: PatchStore): { message: string; kind: 'ok' | 'error'
   }
   if (autoRuns.length === 0) return undefined;
 
-  const ran: string[] = [];
-  const failed: string[] = [];
+  /** @type {string[]} */
+  const ran = [];
+  /** @type {string[]} */
+  const failed = [];
   for (const patch of autoRuns) {
     const result = runPatch(patch.code);
     if (result.ok) ran.push(patch.name);
@@ -71,8 +81,9 @@ function runAutoRuns(store: PatchStore): { message: string; kind: 'ok' | 'error'
 }
 
 function start() {
-  if (window.__mymonkey) {
-    window.__mymonkey.toggle();
+  const existing = globals.__mymonkey;
+  if (existing) {
+    existing.toggle();
     return;
   }
 
@@ -86,7 +97,7 @@ function start() {
     run: runPatch,
     autoRunLabel: 'Run it automatically each time I click the mymonkey bookmark on this site',
   });
-  window.__mymonkey = panel;
+  globals.__mymonkey = panel;
 
   // Nothing ran, or the patches couldn't be read: open the panel.
   // Something failed: open it with the error. All ran: get out of the way.
