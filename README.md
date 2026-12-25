@@ -1,4 +1,6 @@
-# mymonkey
+# mymonkey (alpha)
+
+> **mymonkey is alpha software.** It works, but expect rough edges and breaking changes. [Pin a version](https://devinrhode2.github.io/mymonkey/#versions) if you need one that holds still.
 
 **Install:** [Bookmarklet](https://devinrhode2.github.io/mymonkey/) · Chrome extension (coming soon) · Firefox add-on (coming soon) · Edge add-on (coming soon)
 
