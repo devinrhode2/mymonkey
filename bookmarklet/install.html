@@ -108,8 +108,23 @@
         font-size: 15px;
         margin: 20px 0 0;
       }
+      .source {
+        border: 0;
+        padding: 0;
+        margin: 0 0 12px;
+      }
+      .source label {
+        display: block;
+        font-size: 15px;
+      }
+      .warning {
+        padding: 8px 12px;
+        border-left: 3px solid var(--accent);
+        background: var(--bg);
+        font-size: 14px;
+      }
       /*
-        The compatibility check below runs the real debug bookmarklet on
+        The compatibility check below runs the real bookmarklet on
         this page, so keep the panel it mounts out of sight. If the check
         fails, hide the bookmarklets and say why instead.
       */
@@ -160,6 +175,11 @@
         <h2>Bookmarklet</h2>
         <p>Drag this button to your bookmarks bar:</p>
         <p><a id="bookmarklet" class="bookmarklet" href="__BOOKMARKLET_HREF__">mymonkey</a></p>
+        <fieldset class="source">
+          <legend class="muted">Load it from:</legend>
+          <label><input type="radio" name="source" value="cdn" checked /> Fast loads from jsDelivr</label>
+          <label><input type="radio" name="source" value="pages" /> Fast updates, direct from GitHub</label>
+        </fieldset>
         <ol>
           <li>Go to the site you want to change and click the <strong>mymonkey</strong> bookmark.</li>
           <li>Click <strong>Copy instructions</strong>, paste them into any AI chat, and describe the change you want.</li>
@@ -167,6 +187,10 @@
         </ol>
         <p class="muted">
           This bookmark always runs the latest mymonkey. Its version shows, tiny, in the page's bottom-left corner.
+        </p>
+        <p class="muted">
+          It never breaks: if the host you picked doesn't load, it tries the other one, and if neither does, it runs
+          the copy of mymonkey <span class="snapshot-version"></span> saved inside the bookmark when you dragged it.
         </p>
         <h3>Pin a version</h3>
         <p class="muted">
@@ -177,7 +201,17 @@
         </ul>
         <h3>Debug build</h3>
         <p>
-          <a class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
+          <a id="debug-bookmarklet" class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
+        </p>
+        <fieldset class="source">
+          <legend class="muted">Load it from:</legend>
+          <label><input type="radio" name="debug-source" value="pages" checked /> Fast updates, direct from GitHub</label>
+          <label><input type="radio" name="debug-source" value="cdn" /> Fast loads from jsDelivr</label>
+        </fieldset>
+        <p class="warning" id="debug-cdn-warning" hidden>
+          jsDelivr caches files, so a new version can take a while to reach you there: usually minutes, since each
+          deploy asks it to refresh, but up to 12 hours. That slows your feedback loop while you're iterating, which
+          is why debug loads from GitHub by default.
         </p>
         <p class="muted">
           Runs mymonkey unminified, with its JSDoc comments and types, and a source map that shows its files exactly as
@@ -254,52 +288,119 @@
       })();
     </script>
 
-    <!-- The loader and where builds live, for making pinned bookmarklets. -->
+    <!-- What the links are made from, to remake them for another host or a pinned version. -->
     <script type="application/json" id="bookmarklet-config">__BOOKMARKLET_CONFIG__</script>
     <script>
       (async () => {
-        /** @type {{ loader: string, pagesUrl: string }} */
-        const { loader, pagesUrl } = JSON.parse(document.getElementById('bookmarklet-config').textContent);
+        const bookmarkletHref = __BOOKMARKLET_HREF_FUNCTION__;
+        /** @type {{ loader: string, pagesUrl: string, cdnUrl: string, version: string, snapshot: string }} */
+        const config = JSON.parse(document.getElementById('bookmarklet-config').textContent);
         const list = document.getElementById('versions');
-        // 0.1.0 and 0.1.1 had debug builds made of ES modules, which this
-        // page's loader no longer loads, so they're listed without one.
-        const noDebugBuild = ['0.1.0', '0.1.1'];
+        const warning = document.getElementById('debug-cdn-warning');
+        for (const el of document.querySelectorAll('.snapshot-version')) el.textContent = config.version;
+
+        // Versions before 0.3.0 put their builds at mymonkey.js and
+        // mymonkey.debug.js, and can't run embedded in a bookmarklet.
+        // 0.1.x debug builds were ES modules, which the loader no longer
+        // loads, so they're listed without one.
+        const legacy = { '0.1.0': false, '0.1.1': false, '0.2.0': true, '0.2.1': true };
+
+        /** @param {string} name */
+        const picked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+
+        /**
+         * The script URLs to try: the picked host first, then the other.
+         * @param {string} path Relative to the site root.
+         * @param {string} first "cdn" or "pages"
+         * @param {boolean} fresh
+         */
+        function sources(path, first, fresh) {
+          const cdn = { url: new URL(path, config.cdnUrl).href, fresh };
+          const pages = { url: new URL(path, config.pagesUrl).href, fresh };
+          return first === 'cdn' ? [cdn, pages] : [pages, cdn];
+        }
 
         /**
          * A draggable bookmarklet link.
          * @param {string} text
-         * @param {string} path Where its script is, relative to pagesUrl.
          * @param {string} className
+         * @param {string} href
          */
-        function bookmarklet(text, path, className) {
-          const code = loader.replace('__SCRIPT_URL__', new URL(path, pagesUrl).href);
+        function link(text, className, href) {
           const a = document.createElement('a');
           a.className = className;
           a.textContent = text;
-          a.href = `javascript:${encodeURIComponent(code)}`;
+          a.href = href;
           return a;
         }
+
+        /** @type {string[]} Newest first. */
+        let versions = [];
+        /** @type {Map<string, string>} Each pinned version's minified build, to embed. */
+        const snapshots = new Map();
+
+        function render() {
+          const regular = picked('source');
+          const debug = picked('debug-source');
+          warning.hidden = debug !== 'cdn';
+          const latest = { code: config.snapshot, root: config.pagesUrl };
+          document.getElementById('bookmarklet').href = bookmarkletHref(
+            config.loader,
+            sources('bookmarklet/minified/mymonkey.js', regular, true),
+            latest,
+          );
+          document.getElementById('debug-bookmarklet').href = bookmarkletHref(
+            config.loader,
+            sources('bookmarklet/debug/mymonkey.js', debug, true),
+            latest,
+          );
+          if (versions.length === 0) return;
+          list.replaceChildren(
+            ...versions.map((version) => {
+              const li = document.createElement('li');
+              const dir = `v/${version}/`;
+              const old = version in legacy;
+              const code = snapshots.get(version);
+              const snapshot = code ? { code, root: new URL(dir, config.pagesUrl).href } : undefined;
+              const minified = old ? `${dir}mymonkey.js` : `${dir}bookmarklet/minified/mymonkey.js`;
+              li.append(
+                link(`mymonkey ${version}`, 'bookmarklet small', bookmarkletHref(config.loader, sources(minified, regular, false), snapshot)),
+              );
+              if (!old || legacy[version]) {
+                const debugPath = old ? `${dir}mymonkey.debug.js` : `${dir}bookmarklet/debug/mymonkey.js`;
+                li.append(
+                  ' ',
+                  link(
+                    `mymonkey ${version} debug`,
+                    'bookmarklet small secondary',
+                    bookmarkletHref(config.loader, sources(debugPath, debug, false), snapshot),
+                  ),
+                );
+              }
+              return li;
+            }),
+          );
+        }
+
+        for (const input of document.querySelectorAll('.source input')) input.addEventListener('change', render);
+        render();
 
         try {
           const res = await fetch('versions.json');
           if (!res.ok) throw new Error(`versions.json returned ${res.status} ${res.statusText}`);
-          /** @type {string[]} Newest first. */
-          const versions = await res.json();
-          if (versions.length === 0) list.replaceChildren('No versions published yet.');
-          else
-            list.replaceChildren(
-              ...versions.map((version) => {
-                const li = document.createElement('li');
-                li.append(bookmarklet(`mymonkey ${version}`, `v/${version}/mymonkey.js`, 'bookmarklet small'));
-                if (!noDebugBuild.includes(version)) {
-                  li.append(
-                    ' ',
-                    bookmarklet(`mymonkey ${version} debug`, `v/${version}/mymonkey.debug.js`, 'bookmarklet small secondary'),
-                  );
-                }
-                return li;
+          versions = await res.json();
+          if (versions.length === 0) return list.replaceChildren('No versions published yet.');
+          await Promise.all(
+            versions
+              .filter((version) => !(version in legacy))
+              .map(async (version) => {
+                const url = `v/${version}/bookmarklet/minified/mymonkey.js`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`${url} returned ${res.status} ${res.statusText}`);
+                snapshots.set(version, await res.text());
               }),
-            );
+          );
+          render();
         } catch (e) {
           list.replaceChildren(`Couldn't load the list of versions: ${e}`);
         }
