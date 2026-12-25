@@ -1,23 +1,36 @@
 // Reads the Greasemonkey-style metadata block at the top of a patch.
 // See docs/user/skills/create-patch.md for the format.
 
-export type RunAt = 'document-start' | 'document-end' | 'document-idle';
+/** @typedef {'document-start' | 'document-end' | 'document-idle'} RunAt */
 
-export interface PatchMetadata {
-  name?: string;
-  description?: string;
-  version?: string;
-  match: string[];
-  include: string[];
-  exclude: string[];
-  grant: string[];
-  runAt: RunAt;
-}
+/**
+ * @typedef {object} PatchMetadata
+ * @property {string} [name]
+ * @property {string} [description]
+ * @property {string} [version]
+ * @property {string[]} match
+ * @property {string[]} include
+ * @property {string[]} exclude
+ * @property {string[]} grant
+ * @property {RunAt} runAt
+ */
 
-const RUN_AT: readonly string[] = ['document-start', 'document-end', 'document-idle'];
+/** @type {readonly RunAt[]} */
+const RUN_AT = ['document-start', 'document-end', 'document-idle'];
 
-export function parseMetadata(code: string): PatchMetadata {
-  const meta: PatchMetadata = { match: [], include: [], exclude: [], grant: [], runAt: 'document-idle' };
+/**
+ * @param {string} value
+ * @returns {value is RunAt}
+ */
+const isRunAt = (value) => /** @type {readonly string[]} */ (RUN_AT).includes(value);
+
+/**
+ * @param {string} code
+ * @returns {PatchMetadata}
+ */
+export function parseMetadata(code) {
+  /** @type {PatchMetadata} */
+  const meta = { match: [], include: [], exclude: [], grant: [], runAt: 'document-idle' };
   const block = /\/\/\s*==UserScript==([\s\S]*?)\/\/\s*==\/UserScript==/.exec(code)?.[1];
   if (!block) return meta;
 
@@ -50,7 +63,7 @@ export function parseMetadata(code: string): PatchMetadata {
         if (value) meta.grant.push(value);
         break;
       case 'run-at':
-        if (RUN_AT.includes(value)) meta.runAt = value as RunAt;
+        if (isRunAt(value)) meta.runAt = value;
         break;
     }
   }
