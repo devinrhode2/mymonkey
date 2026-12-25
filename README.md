@@ -82,12 +82,15 @@ pnpm compile               # type-check
 
 ### Versions and deploying
 
-**The bookmarklet must never break.** Every URL a bookmarklet has ever loaded keeps working, forever. `pnpm deploy:pages` publishes the build to the `gh-pages` branch, which is served two ways:
+**The bookmarklet must never break.** Every URL a bookmarklet has ever loaded keeps working, forever. `pnpm deploy:pages` publishes the build to the `gh-pages` branch, which is served by:
 
-- **jsDelivr** (`https://cdn.jsdelivr.net/gh/devinrhode2/mymonkey@gh-pages/`): fast loads. The regular bookmarklet uses it by default.
-- **GitHub Pages** (`https://devinrhode2.github.io/mymonkey/`): fast updates. The debug bookmarklet uses it by default.
+- **GitHub Pages** (`https://devinrhode2.github.io/mymonkey/`): fast updates.
+- **jsDelivr** (`https://cdn.jsdelivr.net/gh/devinrhode2/mymonkey@gh-pages/`): fast loads but slow to update. After each deploy the script asks jsDelivr to purge the files that changed, which helps but doesn't always work right away.
+- **Cloudflare, on mymonkey's own domain (pending):** `scripts/deploy-cloudflare.sh` copies `gh-pages` there, with `cloudflare/_headers` sending `stale-while-revalidate`. A click runs the browser's copy at once and fetches any update in the background, so updates arrive one click later, and the yellow dot says when one is waiting. See [Pending: Cloudflare](#pending-cloudflare).
 
-People pick one on the install page. If it doesn't load, the bookmarklet tries the other, and if neither does, it runs a snapshot of the minified build embedded in the bookmarklet itself. After each deploy the script asks jsDelivr to purge the files that changed, so updates usually reach it in minutes (otherwise up to 12 hours). Neither host lets us set our own cache headers, so `stale-while-revalidate` isn't an option without moving to a host that does.
+The build picks the order. Until Cloudflare is set up, the regular bookmarklet tries jsDelivr and then GitHub, and debug tries GitHub and then jsDelivr. Once `cloudflareUrl` is set in `vite.bookmarklet.config.js`, both try Cloudflare and then GitHub. If none loads, the bookmarklet runs a backup copy of the minified build embedded in it.
+
+The install page has a checkbox to leave that backup out, since it makes the bookmark about 30 kB. After you drag a bookmark, the page asks you to click it there. If mymonkey doesn't start within 30 seconds, or you say it didn't work, the page unchecks the backup and asks you to drag it again.
 
 The deploy only adds and updates files, never removes one. It keeps updating `mymonkey.js` and `mymonkey.debug.js` at the root for bookmarks made before 0.3.0.
 
@@ -99,6 +102,25 @@ The version is in `core/version.js`, and `package.json` must match (the pre-push
 The install page lists every published version from `versions.json`, so people can pin one or roll back. mymonkey shows its version, tiny, in the page's bottom-left corner, with a yellow dot when a newer one is out. Clicking it opens the version manager, which says whether it's current, how the bookmark updates and where it loaded from, and links to the install page to change that.
 
 To try the bookmarklet locally, build with `MYMONKEY_PAGES_URL=http://localhost:8765/ MYMONKEY_CDN_URL=http://localhost:8766/ pnpm build:bookmarklet`, serve `.output/pages` on both ports, and open it. Stop either server to watch the bookmarklet fall back.
+
+### Pending: Cloudflare
+
+Everything for Cloudflare is in place except the account. To finish:
+
+1. Create a Cloudflare account for mymonkey. Turn on two-factor sign-in, with a passkey or security key if you can.
+2. Buy the domain through Cloudflare Registrar, in that account.
+3. Create an API token from the **Edit Cloudflare Workers** template, limited to that account and the domain's zone. Give it an expiry date if you like; making a new one is quick.
+4. Save the token in the macOS Keychain, and nowhere else:
+
+   ```sh
+   security add-generic-password -s mymonkey-cloudflare -a api-token -w
+   ```
+
+   With no value after `-w`, it asks for the token, so it never lands in your shell history. `scripts/deploy-cloudflare.sh` reads it from there, or from `CLOUDFLARE_API_TOKEN`, and passes it only to wrangler.
+5. In `wrangler.jsonc`, set `account_id` (it isn't secret) and uncomment `routes` with the domain. In `vite.bookmarklet.config.js`, set `cloudflareUrl` to `https://<domain>/`.
+6. Bump the version and run `pnpm deploy:pages`.
+
+To check the caching locally without an account, copy `gh-pages` and `cloudflare/_headers` into `.output/cloudflare` (as `scripts/deploy-cloudflare.sh` does) and run `pnpm dlx wrangler@4 dev`.
 
 Chrome won't run userscripts until you turn on **Allow User Scripts** on the extension's details page (`chrome://extensions`). In Firefox, the extension has to ask for the `userScripts` permission while it's running.
 
