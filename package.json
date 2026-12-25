@@ -9,6 +9,8 @@
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
+    "build:debug": "wxt build --mode debug",
+    "build:firefox:debug": "wxt build -b firefox --mode debug",
     "build:bookmarklet": "vite build -c vite.bookmarklet.config.js",
     "deploy:pages": "scripts/deploy-pages.sh",
     "zip": "wxt zip",
