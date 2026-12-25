@@ -20,12 +20,8 @@
 #
 # prod started as a continuation of gh-pages, which GitHub Pages served
 # until 0.3.0, so it has every file a bookmarklet has ever loaded.
-#
-# Set MYMONKEY_DEPLOY_REMOTE to a remote name or path to try a deploy
-# against a copy instead of origin.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
-remote=${MYMONKEY_DEPLOY_REMOTE:-origin}
 
 if [ -n "$(git status --porcelain)" ]; then
   echo "deploy-pages: commit or stash your changes first; pages are built from committed code." >&2
@@ -34,7 +30,7 @@ fi
 
 version=$(node --input-type=module -e "import { VERSION } from './core/version.js'; console.log(VERSION)")
 
-git fetch --quiet "$remote" refs/heads/prod
+git fetch --quiet origin refs/heads/prod
 parent=$(git rev-parse FETCH_HEAD)
 if git rev-parse --quiet --verify "$parent:v/$version" >/dev/null; then
   echo "deploy-pages: $version is already published. Bump the version in core/version.js and package.json." >&2
@@ -86,7 +82,7 @@ fi
 changed=$(git -C "$site" diff --cached --name-only)
 git -C "$site" commit --quiet -m "Deploy $version from $source_commit"
 # Pushed from this checkout, so the pre-push hook checks main's code here.
-git push --quiet "$remote" "$(git -C "$site" rev-parse HEAD):refs/heads/prod"
+git push --quiet origin "$(git -C "$site" rev-parse HEAD):refs/heads/prod"
 echo "deploy-pages: published $version from $source_commit to prod."
 
 # jsDelivr caches a branch's files for up to 12 hours. Purging is best
