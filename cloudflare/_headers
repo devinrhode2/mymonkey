@@ -1,0 +1,39 @@
+# Response headers for mymonkey's site on Cloudflare, which serves a copy
+# of the gh-pages branch. scripts/deploy-pages.sh copies this file in.
+#
+# Builds that auto-update are revalidated on every load (max-age=0), but
+# stale-while-revalidate lets the browser run the copy it has right away
+# and fetch the new one in the background, so a click never waits on the
+# network. Updates arrive one click later, and the version label's yellow
+# dot says when one is waiting. Rules here must not overlap: Cloudflare
+# merges the headers of every rule that matches.
+
+/bookmarklet/*
+  Cache-Control: public, max-age=0, stale-while-revalidate=2592000
+  Access-Control-Allow-Origin: *
+
+/mymonkey.js
+  Cache-Control: public, max-age=0, stale-while-revalidate=2592000
+  Access-Control-Allow-Origin: *
+
+/mymonkey.debug.js
+  Cache-Control: public, max-age=0, stale-while-revalidate=2592000
+  Access-Control-Allow-Origin: *
+
+/assets/*
+  Cache-Control: public, max-age=0, stale-while-revalidate=2592000
+  Access-Control-Allow-Origin: *
+
+/docs/*
+  Cache-Control: public, max-age=0, stale-while-revalidate=2592000
+  Access-Control-Allow-Origin: *
+
+# Published versions never change.
+/v/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+# Always fresh, so the yellow dot shows as soon as a version is out.
+/versions.json
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *

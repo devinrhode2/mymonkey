@@ -108,27 +108,46 @@
         font-size: 15px;
         margin: 20px 0 0;
       }
-      .source {
-        border: 0;
-        padding: 0;
-        margin: 0 0 12px;
+      .embed {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: 14px;
+        color: var(--muted);
       }
-      .source label {
-        display: block;
-        font-size: 15px;
+      .embed input {
+        margin-top: 4px;
+        accent-color: var(--accent);
       }
-      .warning {
+      .install-check {
         padding: 8px 12px;
         border-left: 3px solid var(--accent);
         background: var(--bg);
+        font-size: 15px;
+      }
+      .install-check p {
+        margin: 4px 0;
+      }
+      .install-check.ok {
+        border-left-color: #1f7a3a;
+      }
+      button {
+        font: inherit;
         font-size: 14px;
+        padding: 4px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--fg);
+        cursor: pointer;
       }
       /*
         The compatibility check below runs the real bookmarklet on
         this page, so keep the panel it mounts out of sight. If the check
-        fails, hide the bookmarklets and say why instead.
+        fails, hide the bookmarklets and say why instead. Once you click your
+        new bookmark here, the panel shows, to prove it works.
       */
-      #mymonkey-root {
+      html:not(.installed) #mymonkey-root {
         display: none !important;
       }
       .compat-failed,
@@ -175,22 +194,30 @@
         <h2>Bookmarklet</h2>
         <p>Drag this button to your bookmarks bar:</p>
         <p><a id="bookmarklet" class="bookmarklet" href="__BOOKMARKLET_HREF__">mymonkey</a></p>
-        <fieldset class="source">
-          <legend class="muted">Load it from:</legend>
-          <label><input type="radio" name="source" value="cdn" checked /> Fast loads from jsDelivr</label>
-          <label><input type="radio" name="source" value="pages" /> Fast updates, direct from GitHub</label>
-        </fieldset>
+        <div class="install-check" id="install-check" hidden>
+          <p id="install-check-message"></p>
+          <p class="actions"><button type="button" id="install-failed">It didn't work</button></p>
+        </div>
+        <label class="embed">
+          <input type="checkbox" id="embed" checked />
+          <span>
+            Save a backup copy of mymonkey <span class="snapshot-version"></span> in the bookmark, for when it can't
+            load. This makes the bookmark about <span id="embed-size">30 kB</span>; uncheck it if your browser won't save
+            it.
+          </span>
+        </label>
         <ol>
           <li>Go to the site you want to change and click the <strong>mymonkey</strong> bookmark.</li>
           <li>Click <strong>Copy instructions</strong>, paste them into any AI chat, and describe the change you want.</li>
           <li>Paste the code it writes back into mymonkey, then click <strong>Try it</strong> and <strong>Save</strong>.</li>
         </ol>
         <p class="muted">
-          This bookmark always runs the latest mymonkey. Its version shows, tiny, in the page's bottom-left corner.
+          This bookmark always runs the latest mymonkey. Its version shows, tiny, in the page's bottom-left corner,
+          with a yellow dot when there's a newer one. Click it to see your options.
         </p>
         <p class="muted">
-          It never breaks: if the host you picked doesn't load, it tries the other one, and if neither does, it runs
-          the copy of mymonkey <span class="snapshot-version"></span> saved inside the bookmark when you dragged it.
+          It never breaks: if its first host doesn't load, it tries a second, and if neither does, it runs the backup
+          copy saved in the bookmark.
         </p>
         <h3>Pin a version</h3>
         <p class="muted">
@@ -202,16 +229,6 @@
         <h3>Debug build</h3>
         <p>
           <a id="debug-bookmarklet" class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
-        </p>
-        <fieldset class="source">
-          <legend class="muted">Load it from:</legend>
-          <label><input type="radio" name="debug-source" value="pages" checked /> Fast updates, direct from GitHub</label>
-          <label><input type="radio" name="debug-source" value="cdn" /> Fast loads from jsDelivr</label>
-        </fieldset>
-        <p class="warning" id="debug-cdn-warning" hidden>
-          jsDelivr caches files, so a new version can take a while to reach you there: usually minutes, since each
-          deploy asks it to refresh, but up to 12 hours. That slows your feedback loop while you're iterating, which
-          is why debug loads from GitHub by default.
         </p>
         <p class="muted">
           Runs mymonkey unminified, with its JSDoc comments and types, and a source map that shows its files exactly as
@@ -257,6 +274,7 @@
           var host = document.getElementById('mymonkey-root');
           if (host) host.parentNode.removeChild(host);
           window.__mymonkey = undefined;
+          window.__mymonkeyCompatDone = true;
           if (error) {
             document.documentElement.className += ' incompatible';
             document.getElementById('compat-error').textContent = error;
@@ -293,10 +311,18 @@
     <script>
       (async () => {
         const bookmarkletHref = __BOOKMARKLET_HREF_FUNCTION__;
-        /** @type {{ loader: string, pagesUrl: string, cdnUrl: string, version: string, snapshot: string }} */
+        /**
+         * @type {{
+         *   loader: string,
+         *   pagesUrl: string,
+         *   hosts: { regular: { base: string, fresh: boolean }[], debug: { base: string, fresh: boolean }[] },
+         *   version: string,
+         *   snapshot: string,
+         * }}
+         */
         const config = JSON.parse(document.getElementById('bookmarklet-config').textContent);
         const list = document.getElementById('versions');
-        const warning = document.getElementById('debug-cdn-warning');
+        const embed = document.getElementById('embed');
         for (const el of document.querySelectorAll('.snapshot-version')) el.textContent = config.version;
 
         // Versions before 0.3.0 put their builds at mymonkey.js and
@@ -305,20 +331,15 @@
         // loads, so they're listed without one.
         const legacy = { '0.1.0': false, '0.1.1': false, '0.2.0': true, '0.2.1': true };
 
-        /** @param {string} name */
-        const picked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
-
         /**
-         * The script URLs to try: the picked host first, then the other.
+         * The script URLs to try, in the build's host order. Pinned
+         * versions never change, so the browser can always keep them.
+         * @param {{ base: string, fresh: boolean }[]} hosts
          * @param {string} path Relative to the site root.
-         * @param {string} first "cdn" or "pages"
-         * @param {boolean} fresh
+         * @param {boolean} pinned
          */
-        function sources(path, first, fresh) {
-          const cdn = { url: new URL(path, config.cdnUrl).href, fresh };
-          const pages = { url: new URL(path, config.pagesUrl).href, fresh };
-          return first === 'cdn' ? [cdn, pages] : [pages, cdn];
-        }
+        const sources = (hosts, path, pinned) =>
+          hosts.map((host) => ({ url: new URL(path, host.base).href, fresh: host.fresh && !pinned }));
 
         /**
          * A draggable bookmarklet link.
@@ -340,18 +361,17 @@
         const snapshots = new Map();
 
         function render() {
-          const regular = picked('source');
-          const debug = picked('debug-source');
-          warning.hidden = debug !== 'cdn';
-          const latest = { code: config.snapshot, root: config.pagesUrl };
+          /** @param {string | undefined} code @param {string} root */
+          const backup = (code, root) => (embed.checked && code ? { code, root } : undefined);
+          const latest = backup(config.snapshot, config.pagesUrl);
           document.getElementById('bookmarklet').href = bookmarkletHref(
             config.loader,
-            sources('bookmarklet/minified/mymonkey.js', regular, true),
+            sources(config.hosts.regular, 'bookmarklet/minified/mymonkey.js', false),
             latest,
           );
           document.getElementById('debug-bookmarklet').href = bookmarkletHref(
             config.loader,
-            sources('bookmarklet/debug/mymonkey.js', debug, true),
+            sources(config.hosts.debug, 'bookmarklet/debug/mymonkey.js', false),
             latest,
           );
           if (versions.length === 0) return;
@@ -360,11 +380,14 @@
               const li = document.createElement('li');
               const dir = `v/${version}/`;
               const old = version in legacy;
-              const code = snapshots.get(version);
-              const snapshot = code ? { code, root: new URL(dir, config.pagesUrl).href } : undefined;
+              const snapshot = backup(snapshots.get(version), new URL(dir, config.pagesUrl).href);
               const minified = old ? `${dir}mymonkey.js` : `${dir}bookmarklet/minified/mymonkey.js`;
               li.append(
-                link(`mymonkey ${version}`, 'bookmarklet small', bookmarkletHref(config.loader, sources(minified, regular, false), snapshot)),
+                link(
+                  `mymonkey ${version}`,
+                  'bookmarklet small',
+                  bookmarkletHref(config.loader, sources(config.hosts.regular, minified, true), snapshot),
+                ),
               );
               if (!old || legacy[version]) {
                 const debugPath = old ? `${dir}mymonkey.debug.js` : `${dir}bookmarklet/debug/mymonkey.js`;
@@ -373,7 +396,7 @@
                   link(
                     `mymonkey ${version} debug`,
                     'bookmarklet small secondary',
-                    bookmarkletHref(config.loader, sources(debugPath, debug, false), snapshot),
+                    bookmarkletHref(config.loader, sources(config.hosts.debug, debugPath, true), snapshot),
                   ),
                 );
               }
@@ -382,8 +405,70 @@
           );
         }
 
-        for (const input of document.querySelectorAll('.source input')) input.addEventListener('change', render);
+        // After you drag a bookmark, ask you to click it here, and watch
+        // for mymonkey to start. Some browsers can't save a bookmark as big
+        // as the backup copy makes it, so when nothing starts, turn the
+        // backup copy off and ask you to try again.
+        const check = document.getElementById('install-check');
+        const checkMessage = document.getElementById('install-check-message');
+        const failedButton = document.getElementById('install-failed');
+        let poll, timer;
+
+        /** @param {string} message @param {boolean} [ok] */
+        function say(message, ok = false) {
+          checkMessage.textContent = message;
+          check.classList.toggle('ok', ok);
+          failedButton.hidden = ok;
+          check.hidden = false;
+        }
+
+        function stopWaiting() {
+          clearInterval(poll);
+          clearTimeout(timer);
+        }
+
+        function failed() {
+          stopWaiting();
+          if (embed.checked) {
+            embed.checked = false;
+            render();
+            say(
+              "Nothing happened? Some browsers can't save a bookmark this big, so we turned off the backup copy, " +
+                'which makes it under 1 kB. Delete the bookmark you just added, drag the button again, and click it.',
+            );
+          } else {
+            say(
+              'Still nothing? Make sure you clicked the new bookmark while on this page. If it still doesn\'t start, ' +
+                'please file an issue on GitHub with your browser and version.',
+            );
+          }
+        }
+
+        function waitForClick() {
+          stopWaiting();
+          say('Now click the mymonkey bookmark you just added, right here on this page, to check that it works.');
+          poll = setInterval(() => {
+            if (!window.__mymonkeyCompatDone || !window.__mymonkey) return;
+            stopWaiting();
+            document.documentElement.classList.add('installed');
+            say("It works! That's mymonkey. Click the bookmark on any site to change it.", true);
+          }, 200);
+          // Long enough to find the bookmarks bar and click.
+          timer = setTimeout(failed, 30000);
+        }
+
+        document.addEventListener('dragend', (e) => {
+          if (e.target instanceof Element && e.target.closest('a.bookmarklet')) waitForClick();
+        });
+        failedButton.addEventListener('click', failed);
+        embed.addEventListener('change', render);
         render();
+        const withBackup = bookmarkletHref(
+          config.loader,
+          sources(config.hosts.regular, 'bookmarklet/minified/mymonkey.js', false),
+          { code: config.snapshot, root: config.pagesUrl },
+        );
+        document.getElementById('embed-size').textContent = `${Math.round(withBackup.length / 1000)} kB`;
 
         try {
           const res = await fetch('versions.json');
