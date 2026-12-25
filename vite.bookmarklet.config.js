@@ -19,6 +19,51 @@ import { VERSION } from './core/version.js';
 
 const pagesUrl = process.env['MYMONKEY_PAGES_URL'] ?? 'https://devinrhode2.github.io/mymonkey/';
 const cdnUrl = process.env['MYMONKEY_CDN_URL'] ?? 'https://cdn.jsdelivr.net/gh/devinrhode2/mymonkey@gh-pages/';
+// mymonkey's own site on Cloudflare, like https://<domain>/, once it's
+// set up (a pending item in the README). Empty until then, and the
+// bookmarklet loads from jsDelivr and GitHub instead.
+const cloudflareUrl = process.env['MYMONKEY_CLOUDFLARE_URL'] ?? '';
+
+/**
+ * A host to load builds from, in the order to try.
+ * @typedef {object} Host
+ * @property {string} base The site root on that host.
+ * @property {boolean} fresh Skip the browser's cache for auto-updating
+ *   builds. Cloudflare doesn't need to: it sends stale-while-revalidate,
+ *   so the browser runs its copy at once and fetches the new one in the
+ *   background.
+ */
+
+/** @type {{ regular: Host[], debug: Host[] }} */
+const hosts = cloudflareUrl
+  ? {
+      regular: [
+        { base: cloudflareUrl, fresh: false },
+        { base: pagesUrl, fresh: true },
+      ],
+      debug: [
+        { base: cloudflareUrl, fresh: false },
+        { base: pagesUrl, fresh: true },
+      ],
+    }
+  : {
+      // jsDelivr loads fast but is slow to update, so debug, for people
+      // iterating, tries GitHub first.
+      regular: [
+        { base: cdnUrl, fresh: true },
+        { base: pagesUrl, fresh: true },
+      ],
+      debug: [
+        { base: pagesUrl, fresh: true },
+        { base: cdnUrl, fresh: true },
+      ],
+    };
+
+/**
+ * @param {Host[]} list
+ * @param {string} path
+ */
+const sources = (list, path) => list.map((host) => ({ url: new URL(path, host.base).href, fresh: host.fresh }));
 
 const minifiedPath = 'bookmarklet/minified/mymonkey.js';
 const debugPath = 'bookmarklet/debug/mymonkey.js';
@@ -38,22 +83,17 @@ function pagesFiles() {
       if (chunk?.type !== 'chunk') throw new Error(`${minifiedPath} is missing from the build`);
       const loader = loaderCode();
       const snapshot = { code: chunk.code, root: pagesUrl };
-      /** @param {string} path */
-      const cdn = (path) => ({ url: new URL(path, cdnUrl).href, fresh: true });
-      /** @param {string} path */
-      const pages = (path) => ({ url: new URL(path, pagesUrl).href, fresh: true });
-      // The default links, which work before the page's script runs:
-      // jsDelivr first for the regular build, GitHub first for debug.
-      const href = bookmarkletHref(loader, [cdn(minifiedPath), pages(minifiedPath)], snapshot);
-      const debugHref = bookmarkletHref(loader, [pages(debugPath), cdn(debugPath)], snapshot);
+      // The default links, which work before the page's script runs.
+      const href = bookmarkletHref(loader, sources(hosts.regular, minifiedPath), snapshot);
+      const debugHref = bookmarkletHref(loader, sources(hosts.debug, debugPath), snapshot);
       const installPage = readFileSync('bookmarklet/install.html', 'utf8')
         .replace('__BOOKMARKLET_HREF__', () => escapeAttribute(href))
         .replace('__DEBUG_BOOKMARKLET_HREF__', () => escapeAttribute(debugHref))
-        // For the page to remake links for another host or a pinned
-        // version. `<` is escaped so nothing in it can close the <script>
+        // For the page to remake links without the embedded copy, or for a
+        // pinned version. `<` is escaped so nothing in it can close the <script>
         // it sits in.
         .replace('__BOOKMARKLET_CONFIG__', () =>
-          JSON.stringify({ loader, pagesUrl, cdnUrl, version: VERSION, snapshot: chunk.code }).replace(/</g, '\\u003c'),
+          JSON.stringify({ loader, pagesUrl, hosts, version: VERSION, snapshot: chunk.code }).replace(/</g, '\\u003c'),
         )
         .replace('__BOOKMARKLET_HREF_FUNCTION__', () => bookmarkletHref.toString());
       /** @type {Record<string, string>} */
