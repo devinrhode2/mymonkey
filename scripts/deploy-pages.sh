@@ -17,7 +17,8 @@
 #   until the version is bumped.
 # versions.json lists every published version, newest first, for the
 # install page. Then it asks jsDelivr to drop its cached copies of the
-# files that changed.
+# files that changed, and copies the site to Cloudflare
+# (scripts/deploy-cloudflare.sh), once that's set up.
 #
 # The build is committed with plumbing commands and a temporary index,
 # so this checkout's files, index and branch are never touched.
@@ -104,3 +105,5 @@ if [ -n "$parent" ]; then
   done
   echo "deploy-pages: asked jsDelivr to refresh the files that changed."
 fi
+
+sh scripts/deploy-cloudflare.sh
