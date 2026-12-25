@@ -25,7 +25,21 @@ import { panelStyles } from './styles.js';
  * @property {(code: string) => RunResult} run
  * @property {string} autoRunLabel Words for the auto-run checkbox, which differ per build.
  * @property {string} logoUrl
- * @property {string} versionLabel Shown, tiny, in the bottom-left corner, like e.g. "0.1.0 debug".
+ * @property {VersionInfo} version Shown, tiny, in the bottom-left corner.
+ */
+
+/**
+ * Which mymonkey this is, for the version label and the version manager.
+ * @typedef {object} VersionInfo
+ * @property {string} version Like "0.3.1".
+ * @property {boolean} pinned True when the bookmark always loads this version.
+ * @property {boolean} debug True for the unminified build.
+ * @property {string} source Where it loaded from: "jsDelivr", "GitHub",
+ *   "snapshot" (the copy embedded in the bookmark) or a host name.
+ * @property {() => Promise<string>} latest The newest published version.
+ *   Throws when it can't tell, like when the site blocks the request.
+ * @property {string} installUrl The install page, to pick another version
+ *   or how it updates.
  */
 
 /**
@@ -100,6 +114,107 @@ function readErrorView(e) {
       " (it won't include your patch code)",
     ),
   );
+}
+
+/**
+ * The version, always shown while mymonkey is on the page, in the
+ * bottom-left corner where browsers show a link's address on hover. When
+ * a newer version is out it grows a little and gets a yellow dot.
+ * Clicking it opens the version manager: what's running, whether it's
+ * current, how this bookmark updates, and a link to change that.
+ * @param {VersionInfo} info
+ * @returns {{ version: HTMLButtonElement, manager: HTMLElement }}
+ */
+function versionView(info) {
+  const kind = [...(info.pinned ? ['pinned'] : []), ...(info.debug ? ['debug'] : [])];
+  const labelText = [info.version, ...kind].join(' ');
+  const dot = h('span', { className: 'dot', hidden: true });
+  const version = h('button', { type: 'button', className: 'version' }, dot, labelText);
+  /** @param {string} state */
+  const describe = (state) => {
+    version.title = `mymonkey ${labelText}${state}`;
+    version.setAttribute('aria-label', `mymonkey ${labelText}${state}. Open the version manager.`);
+  };
+  describe('');
+
+  const updateStatus = h('p', { className: 'status', textContent: 'Checking for updates…' });
+  const closeButton = h('button', { type: 'button', className: 'link close', textContent: '×' });
+  closeButton.setAttribute('aria-label', 'Close the version manager');
+  /** @param {string} term @param {string} detail */
+  const fact = (term, detail) => h('li', {}, h('strong', { textContent: `${term}: ` }), detail);
+  const tip = h('p', { className: 'muted', hidden: true });
+  const manager = h(
+    'section',
+    { className: 'manager', hidden: true },
+    h('header', {}, h('strong', { textContent: `mymonkey ${info.version}` }), closeButton),
+    updateStatus,
+    h(
+      'ul',
+      { className: 'facts' },
+      fact(
+        'Updates',
+        info.pinned ? `pinned to ${info.version}. This bookmark never updates.` : 'automatic. This bookmark loads the latest version.',
+      ),
+      fact('Build', info.debug ? 'debug, unminified with source maps' : 'minified'),
+      fact(
+        'Loaded from',
+        info.source === 'snapshot' ? "the copy saved in your bookmark, since neither host loaded" : info.source,
+      ),
+    ),
+    tip,
+    h(
+      'p',
+      {},
+      h('a', {
+        href: info.installUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        textContent: info.pinned ? 'Pick another version or turn on updates' : 'Pick a version or how it updates',
+      }),
+    ),
+  );
+  manager.setAttribute('role', 'dialog');
+  manager.setAttribute('aria-label', 'mymonkey version manager');
+
+  const close = () => {
+    manager.hidden = true;
+    version.focus();
+  };
+  version.addEventListener('click', () => {
+    manager.hidden = !manager.hidden;
+  });
+  closeButton.addEventListener('click', close);
+  manager.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+
+  info.latest().then(
+    (latest) => {
+      if (latest === info.version) {
+        updateStatus.textContent = 'Up to date.';
+        updateStatus.className = 'status ok';
+        return;
+      }
+      version.classList.add('outdated');
+      dot.hidden = false;
+      describe(`, ${latest} is available`);
+      updateStatus.replaceChildren(h('span', { className: 'dot' }), `${latest} is available.`);
+      if (info.pinned) tip.textContent = `To update, drag the ${latest} or auto-updating bookmark from the install page.`;
+      else if (info.source === 'jsDelivr') {
+        tip.textContent =
+          "jsDelivr can take a while to pick up a new version. Load from GitHub instead for faster updates.";
+      } else if (info.source === 'snapshot') {
+        tip.textContent = 'It will update once a host loads again.';
+      } else tip.textContent = 'Click the bookmark again after reloading the page to get it.';
+      tip.hidden = false;
+    },
+    (e) => {
+      updateStatus.textContent = `Couldn't check for updates: ${String(e)}`;
+      updateStatus.className = 'status error';
+    },
+  );
+
+  return { version, manager };
 }
 
 /**
@@ -334,11 +449,9 @@ export function mountPanel(options) {
   };
   setTabMessage('mymonkey');
 
-  // The version, always shown while mymonkey is on the page, in the
-  // bottom-left corner where browsers show a link's address on hover.
-  const version = h('div', { className: 'version', textContent: options.versionLabel, title: `mymonkey ${options.versionLabel}` });
+  const { version, manager } = versionView(options.version);
 
-  root.append(panel, tab, version);
+  root.append(panel, tab, version, manager);
 
   const show = () => {
     renderList();
