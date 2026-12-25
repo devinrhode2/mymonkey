@@ -94,7 +94,40 @@ export const panelStyles = `
 .tab.error { border-color: #b3261e; box-shadow: 0 0 0 2px rgb(179 38 30 / 0.35); }
 .logo { display: grid; place-items: center; width: 100%; height: 100%; }
 .logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+/*
+  The version, in the bottom-left corner like the browser's link-address
+  box, but tiny: 4px tall. It's laid out at 8px and scaled down by half,
+  since browsers can enforce a minimum font size. Hovering scales it up
+  to a readable 11px. min-width fits the longest version, 999.999.999,
+  so the box doesn't change size between versions.
+*/
+.version {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  height: 8px;
+  min-width: calc(11ch + 4px);
+  padding: 0 2px;
+  border: 1px solid #dadce0;
+  border-left: none;
+  border-bottom: none;
+  border-top-right-radius: 3px;
+  background: #f1f3f4;
+  color: #3c4043;
+  font: 7px/7px ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: scale(0.5);
+  transform-origin: bottom left;
+  transition: transform 150ms ease;
+}
+.version:hover { transform: scale(1.375); }
+@media (prefers-color-scheme: dark) {
+  .version { background: #35363a; border-color: #5f6368; color: #e8eaed; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .version { transition: none; }
   .tab { transition: none; }
 }
 header { display: flex; align-items: center; justify-content: space-between; }

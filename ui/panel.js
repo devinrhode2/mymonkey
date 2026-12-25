@@ -25,6 +25,7 @@ import { panelStyles } from './styles.js';
  * @property {(code: string) => RunResult} run
  * @property {string} autoRunLabel Words for the auto-run checkbox, which differ per build.
  * @property {string} logoUrl
+ * @property {string} versionLabel Shown, tiny, in the bottom-left corner, like e.g. "0.1.0 debug".
  */
 
 /**
@@ -333,7 +334,11 @@ export function mountPanel(options) {
   };
   setTabMessage('mymonkey');
 
-  root.append(panel, tab);
+  // The version, always shown while mymonkey is on the page, in the
+  // bottom-left corner where browsers show a link's address on hover.
+  const version = h('div', { className: 'version', textContent: options.versionLabel, title: `mymonkey ${options.versionLabel}` });
+
+  root.append(panel, tab, version);
 
   const show = () => {
     renderList();

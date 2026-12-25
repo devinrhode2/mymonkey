@@ -15,6 +15,7 @@
 import { patchMatchesUrl } from '../core/match.js';
 import { parseMetadata } from '../core/metadata.js';
 import { runPatch } from '../core/patches.js';
+import { VERSION } from '../core/version.js';
 import { mountPanel } from '../ui/panel.js';
 import { localStoragePatchStore } from './storage.js';
 
@@ -38,6 +39,17 @@ const baseUrl = bundledScript ? new URL('.', bundledScript.src) : new URL('../',
 function moduleUrl() {
   return import.meta.url;
 }
+
+/**
+ * The version, and which kind of bookmarklet loaded it: "pinned" when it
+ * came from /v/<version>/ rather than the auto-updating root, "debug" for
+ * the unbundled source.
+ */
+const versionLabel = [
+  VERSION,
+  ...(baseUrl.pathname.includes(`/v/${VERSION}/`) ? ['pinned'] : []),
+  ...(bundledScript ? [] : ['debug']),
+].join(' ');
 
 /**
  * Fetch the instructions from where this script came from, so they can
@@ -104,6 +116,7 @@ function start() {
     run: runPatch,
     autoRunLabel: 'Run it automatically each time I click the mymonkey bookmark on this site',
     logoUrl: new URL('assets/logo.svg', baseUrl).href,
+    versionLabel,
   });
   globals.__mymonkey = panel;
 
