@@ -95,6 +95,26 @@
         font-size: 15px;
         margin: 20px 0 0;
       }
+      /*
+        The compatibility check below runs the real debug bookmarklet on
+        this page, so keep the panel it mounts out of sight. If the check
+        fails, hide the bookmarklets and say why instead.
+      */
+      #mymonkey-root {
+        display: none !important;
+      }
+      .compat-failed,
+      html.incompatible .needs-compat {
+        display: none;
+      }
+      html.incompatible .compat-failed {
+        display: block;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+      }
       .muted {
         color: var(--muted);
       }
@@ -116,7 +136,13 @@
         </div>
       </header>
 
-      <section>
+      <section class="compat-failed">
+        <h2>This browser can't run mymonkey</h2>
+        <p>mymonkey needs a modern browser, like a current Chrome, Edge, Firefox or Safari. Running it here failed:</p>
+        <pre id="compat-error"></pre>
+      </section>
+
+      <section class="needs-compat">
         <h2>Bookmarklet</h2>
         <p>Drag this button to your bookmarks bar:</p>
         <p><a class="bookmarklet" href="__BOOKMARKLET_HREF__">mymonkey</a></p>
@@ -137,7 +163,7 @@
         </ul>
         <h3>Debug build</h3>
         <p>
-          <a class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
+          <a id="debug-bookmarklet" class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
         </p>
         <p class="muted">
           Runs mymonkey's source exactly as it is on GitHub, unbundled and unminified, with its comments and JSDoc
@@ -159,6 +185,62 @@
         <a href="https://github.com/devinrhode2/mymonkey">Source on GitHub</a>
       </p>
     </main>
+    <!--
+      Browser compatibility check: run the debug bookmarklet's own code here,
+      exactly as clicking it would, since it needs ES modules and the rest of
+      what mymonkey uses. It works if mymonkey mounts its (hidden) panel. It
+      fails on a script error, the loader's "couldn't load" alert, or nothing
+      after 20 seconds, which is what a browser without ES modules does.
+      Written in ES5, so it still runs, and reports, in browsers that old.
+    -->
+    <script>
+      (function () {
+        var done = false;
+        var realAlert = window.alert;
+        var poll, timer;
+
+        function finish(error) {
+          if (done) return;
+          done = true;
+          window.alert = realAlert;
+          clearInterval(poll);
+          clearTimeout(timer);
+          window.removeEventListener('error', onError);
+          // Unmount the check's panel, so the bookmark works here when clicked.
+          var host = document.getElementById('mymonkey-root');
+          if (host) host.parentNode.removeChild(host);
+          window.__mymonkey = undefined;
+          if (error) {
+            document.documentElement.className += ' incompatible';
+            document.getElementById('compat-error').textContent = error;
+          }
+        }
+
+        function onError(event) {
+          if (event.filename && event.filename.indexOf('/debug/') !== -1) {
+            finish(event.message + '\n    at ' + event.filename + ':' + event.lineno + ':' + event.colno);
+          }
+        }
+
+        window.addEventListener('error', onError);
+        window.alert = function (message) {
+          finish(String(message));
+        };
+        poll = setInterval(function () {
+          if (window.__mymonkey) finish();
+        }, 50);
+        timer = setTimeout(function () {
+          finish("mymonkey's ES modules never ran. This browser may not support them.");
+        }, 20000);
+        try {
+          var href = document.getElementById('debug-bookmarklet').getAttribute('href');
+          new Function(decodeURIComponent(href.slice('javascript:'.length)))();
+        } catch (e) {
+          finish(String(e));
+        }
+      })();
+    </script>
+
     <!-- The loader and where builds live, for making pinned bookmarklets. -->
     <script type="application/json" id="bookmarklet-config">__BOOKMARKLET_CONFIG__</script>
     <script type="module">
