@@ -1,12 +1,19 @@
 // Decides whether a patch runs on a URL, from its @match, @include and
 // @exclude lines, the way Greasemonkey and Tampermonkey do.
-import type { PatchMetadata } from './metadata.ts';
 
-const escapeRegExp = (s: string) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
-const globToRegExp = (s: string) => escapeRegExp(s).replace(/\*/g, '.*');
+/** @import { PatchMetadata } from './metadata.js' */
 
-/** A Chrome-style match pattern (`scheme://host/path`) as a RegExp. */
-export function matchPatternToRegExp(pattern: string): RegExp | undefined {
+/** @param {string} s */
+const escapeRegExp = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+/** @param {string} s */
+const globToRegExp = (s) => escapeRegExp(s).replace(/\*/g, '.*');
+
+/**
+ * A Chrome-style match pattern (`scheme://host/path`) as a RegExp.
+ * @param {string} pattern
+ * @returns {RegExp | undefined}
+ */
+export function matchPatternToRegExp(pattern) {
   if (pattern === '<all_urls>') return /^(?:https?|file|ftp):\/\//;
   const m = /^(\*|https?|file|ftp):\/\/(\*|\*\.[^/*]+|[^/*]*)(\/.*)$/.exec(pattern);
   if (!m) return undefined;
@@ -20,8 +27,12 @@ export function matchPatternToRegExp(pattern: string): RegExp | undefined {
   return new RegExp(`^${schemeRe}://${hostRe}(?::\\d+)?${globToRegExp(path)}$`);
 }
 
-/** An @include or @exclude: a `*` glob, or a `/regex/`. */
-export function globPatternToRegExp(pattern: string): RegExp | undefined {
+/**
+ * An @include or @exclude: a `*` glob, or a `/regex/`.
+ * @param {string} pattern
+ * @returns {RegExp | undefined}
+ */
+export function globPatternToRegExp(pattern) {
   if (pattern.length > 2 && pattern.startsWith('/') && pattern.endsWith('/')) {
     try {
       return new RegExp(pattern.slice(1, -1));
@@ -35,10 +46,14 @@ export function globPatternToRegExp(pattern: string): RegExp | undefined {
 /**
  * Whether a patch should run on `url`. A patch with no @match or @include
  * runs on every page where it's saved.
+ * @param {PatchMetadata} meta
+ * @param {string} url
+ * @returns {boolean}
  */
-export function patchMatchesUrl(meta: PatchMetadata, url: string): boolean {
+export function patchMatchesUrl(meta, url) {
   const target = url.split('#')[0] ?? url;
-  const test = (re: RegExp | undefined) => re?.test(target) ?? false;
+  /** @param {RegExp | undefined} re */
+  const test = (re) => re?.test(target) ?? false;
   if (meta.exclude.some((p) => test(globPatternToRegExp(p)))) return false;
   if (meta.match.length === 0 && meta.include.length === 0) return true;
   return (

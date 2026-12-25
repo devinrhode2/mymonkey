@@ -60,15 +60,32 @@ There are two builds that share `core/` (patch metadata, URL matching, running) 
 - **basic-vanilla** (`bookmarklet/`): one script the bookmarklet loads into any page. Plain web APIs only, with patches saved in the site's `localStorage`.
 - **enriched** (`entrypoints/`): the browser extension, with access to extension APIs like `userScripts`.
 
+The code is JavaScript with JSDoc type annotations, type-checked by `tsc` against [`@tsconfig/strictest`](https://github.com/tsconfig/bases). Nothing is compiled: `tsc` only checks, and the code that runs is the code in the repo. It targets modern browsers only.
+
+Each build also comes as a debug build:
+
+- **Bookmarklet:** the debug bookmarklet loads the repo's files exactly as they are, as ES modules: unbundled, unminified, comments and types included. `.output/pages/debug/` holds them.
+- **Extensions:** `pnpm build:debug` and `pnpm build:firefox:debug` build them unminified, with inline source maps back to the source.
+
 ```sh
 pnpm install
-pnpm dev                 # opens Chrome with the extension loaded and hot reload
+pnpm dev                   # opens Chrome with the extension loaded and hot reload
 pnpm dev:firefox
-pnpm build               # writes .output/chrome-mv3
-pnpm build:bookmarklet   # writes the bookmarklet's site to .output/pages
-pnpm deploy:pages        # publishes .output/pages to GitHub Pages (run on main)
-pnpm compile             # type-check
+pnpm build                 # writes .output/chrome-mv3
+pnpm build:debug           # writes .output/chrome-mv3-debug, unminified
+pnpm build:bookmarklet     # writes the bookmarklet's site to .output/pages
+pnpm deploy:pages          # publishes .output/pages to GitHub Pages (run on main)
+pnpm compile               # type-check
 ```
+
+### Versions and deploying
+
+The version is in `core/version.js`, and `package.json` must match (the pre-push hook checks). Each part goes up to 3 digits. `pnpm deploy:pages` publishes the bookmarklet in two places:
+
+- **At the root:** the auto-updating bookmarklets load it. This is the default.
+- **Under `v/<version>/`:** pinned bookmarklets load it. Published versions never change, so bump the version before each deploy; the script refuses otherwise.
+
+The install page lists every published version from `versions.json`, so people can pin one or roll back. mymonkey shows its version, tiny, in the page's bottom-left corner.
 
 To try the bookmarklet locally, build with `MYMONKEY_PAGES_URL=http://localhost:8765/ pnpm build:bookmarklet`, serve `.output/pages` on that port, and open it.
 

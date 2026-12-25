@@ -5,41 +5,47 @@
 //
 // Everything is built with DOM calls, never innerHTML, so the panel works
 // on sites that enforce Trusted Types and patch names can't inject markup.
-/// <reference types="vite/client" />
-import logoSvg from '../assets/logo.svg?raw';
-import { patchMatchesUrl } from '../core/match.ts';
-import { parseMetadata } from '../core/metadata.ts';
-import { newPatchId, type Patch, type PatchStore, type RunResult } from '../core/patches.ts';
-import { StoredDataError } from '../core/stored-data.ts';
-import { panelStyles } from './styles.ts';
+import { patchMatchesUrl } from '../core/match.js';
+import { parseMetadata } from '../core/metadata.js';
+import { newPatchId } from '../core/patches.js';
+import { StoredDataError } from '../core/stored-data.js';
+import { panelStyles } from './styles.js';
 
-export interface PanelOptions {
-  store: PatchStore;
-  /** The create-patch instructions to give the user's AI. */
-  loadInstructions: () => Promise<string>;
-  run: (code: string) => RunResult;
-  /** Words for the auto-run checkbox, which differ per build. */
-  autoRunLabel: string;
-}
+/**
+ * @import { PatchStore, RunResult } from '../core/patches.js'
+ * @import { Patch } from '../core/stored-data.js'
+ */
 
-/** Starts hidden; call show() or minimize(). */
-export interface Panel {
-  /** Opens the full panel. */
-  show(): void;
-  /** Collapses to the tiny tab at the page's edge. `message` is its tooltip. */
-  minimize(message?: string, kind?: 'ok' | 'error'): void;
-  /** Opens the panel if it's closed, and minimizes it if it's open. */
-  toggle(): void;
-  setStatus(message: string, kind?: 'ok' | 'error'): void;
-}
+/** @typedef {'ok' | 'error'} StatusKind */
 
-type Child = Node | string;
+/**
+ * @typedef {object} PanelOptions
+ * @property {PatchStore} store
+ * @property {() => Promise<string>} loadInstructions The create-patch instructions to give the user's AI.
+ * @property {(code: string) => RunResult} run
+ * @property {string} autoRunLabel Words for the auto-run checkbox, which differ per build.
+ * @property {string} logoUrl
+ * @property {string} versionLabel Shown, tiny, in the bottom-left corner, like e.g. "0.1.0 debug".
+ */
 
-function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> & { className?: string } = {},
-  ...children: Child[]
-): HTMLElementTagNameMap[K] {
+/**
+ * Starts hidden; call show() or minimize().
+ * @typedef {object} Panel
+ * @property {() => void} show Opens the full panel.
+ * @property {(message?: string, kind?: StatusKind) => void} minimize
+ *   Collapses to the tiny tab at the page's edge. `message` is its tooltip.
+ * @property {() => void} toggle Opens the panel if it's closed, and minimizes it if it's open.
+ * @property {(message: string, kind?: StatusKind) => void} setStatus
+ */
+
+/**
+ * @template {keyof HTMLElementTagNameMap} K
+ * @param {K} tag
+ * @param {Partial<HTMLElementTagNameMap[K]>} [props]
+ * @param {...(Node | string)} children
+ * @returns {HTMLElementTagNameMap[K]}
+ */
+function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
   Object.assign(el, props);
   el.append(...children);
@@ -47,11 +53,17 @@ function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 /** The page address without its query or fragment, which can hold private tokens. */
-function pageAddress(): string {
+/** @returns {string} */
+function pageAddress() {
   return location.origin + location.pathname;
 }
 
-async function copyText(text: string, root: ShadowRoot): Promise<boolean> {
+/**
+ * @param {string} text
+ * @param {ShadowRoot} root
+ * @returns {Promise<boolean>}
+ */
+async function copyText(text, root) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -69,8 +81,10 @@ async function copyText(text: string, root: ShadowRoot): Promise<boolean> {
 /**
  * Why the saved patches couldn't be read. Malformed data gets a short
  * message, the full error behind a toggle, and a link to report it.
+ * @param {unknown} e
+ * @returns {Node}
  */
-function readErrorView(e: unknown): Node {
+function readErrorView(e) {
   if (!(e instanceof StoredDataError)) {
     return h('p', { className: 'status error', textContent: `Couldn't read the saved patches: ${String(e)}` });
   }
@@ -88,13 +102,18 @@ function readErrorView(e: unknown): Node {
   );
 }
 
-export function mountPanel(options: PanelOptions): Panel {
+/**
+ * @param {PanelOptions} options
+ * @returns {Panel}
+ */
+export function mountPanel(options) {
   const host = h('div', { id: 'mymonkey-root' });
   const root = host.attachShadow({ mode: 'open' });
   root.append(h('style', { textContent: panelStyles }));
 
   const status = h('p', { className: 'status', role: 'status' });
-  const setStatus = (message: string, kind?: 'ok' | 'error') => {
+  /** @type {Panel['setStatus']} */
+  const setStatus = (message, kind) => {
     status.textContent = message;
     status.className = `status${kind ? ` ${kind}` : ''}`;
   };
@@ -105,7 +124,8 @@ export function mountPanel(options: PanelOptions): Panel {
   const listError = h('div', { hidden: true });
 
   function renderList() {
-    let patches: Patch[];
+    /** @type {Patch[]} */
+    let patches;
     try {
       patches = options.store.list();
     } catch (e) {
@@ -155,7 +175,8 @@ export function mountPanel(options: PanelOptions): Panel {
 
   // Creating a patch.
   const instructionsText = h('pre', { textContent: 'Loading…' });
-  let instructions: Promise<string> | undefined;
+  /** @type {Promise<string> | undefined} */
+  let instructions;
   const getInstructions = () => {
     instructions ??= options.loadInstructions().then(
       (text) => {
@@ -195,7 +216,7 @@ export function mountPanel(options: PanelOptions): Panel {
   const copyButton = h('button', { type: 'button', className: 'primary', textContent: 'Copy instructions' });
   const details = h('details', {}, h('summary', { textContent: 'Show instructions' }), instructionsText);
   details.addEventListener('toggle', () => {
-    if (details.open) getInstructions().catch(() => (instructionsText.textContent = "Couldn't load the instructions."));
+    if (details.open) getInstructions().catch((e) => (instructionsText.textContent = `Couldn't load the instructions: ${String(e)}`));
   });
   copyButton.addEventListener('click', async () => {
     try {
@@ -208,8 +229,8 @@ export function mountPanel(options: PanelOptions): Panel {
         details.open = true;
         setStatus("Couldn't copy here. Select the instructions below and copy them yourself.", 'error');
       }
-    } catch {
-      setStatus("Couldn't load the instructions.", 'error');
+    } catch (e) {
+      setStatus(`Couldn't load the instructions: ${String(e)}`, 'error');
     }
   });
 
@@ -222,13 +243,18 @@ export function mountPanel(options: PanelOptions): Panel {
   const tryButton = h('button', { type: 'button', textContent: 'Try it' });
   const saveButton = h('button', { type: 'button', className: 'primary', textContent: 'Save' });
 
-  function report(result: RunResult, success: string) {
+  /**
+   * @param {RunResult} result
+   * @param {string} success
+   */
+  function report(result, success) {
     if (result.ok) setStatus(success, 'ok');
     else setStatus(result.error, 'error');
   }
 
   // The code "Try it" last ran, so saving it with auto-run doesn't run it twice.
-  let triedCode: string | undefined;
+  /** @type {string | undefined} */
+  let triedCode;
 
   tryButton.addEventListener('click', () => {
     if (!code.value.trim()) return setStatus('Paste a patch first.', 'error');
@@ -295,27 +321,32 @@ export function mountPanel(options: PanelOptions): Panel {
   panel.hidden = true;
 
   // The minimized tab.
-  // The logo, as a data URL built in, so it needs no request. A site
-  // whose security settings block data: images gets the emoji instead.
-  const logo = h('img', { alt: '', src: `data:image/svg+xml,${encodeURIComponent(logoSvg)}` });
+  // A site whose security settings block outside images gets the emoji instead.
+  const logo = h('img', { alt: '', src: options.logoUrl });
   logo.addEventListener('error', () => logo.replaceWith('🐒'), { once: true });
   const tabIcon = h('span', { className: 'logo' }, logo);
   const tab = h('button', { type: 'button', className: 'tab', hidden: true }, tabIcon);
   // Too small for words, so the message goes in the tooltip.
-  const setTabMessage = (message: string) => {
+  /** @param {string} message */
+  const setTabMessage = (message) => {
     tab.title = message;
     tab.setAttribute('aria-label', message === 'mymonkey' ? 'Open mymonkey' : `mymonkey: ${message}`);
   };
   setTabMessage('mymonkey');
 
-  root.append(panel, tab);
+  // The version, always shown while mymonkey is on the page, in the
+  // bottom-left corner where browsers show a link's address on hover.
+  const version = h('div', { className: 'version', textContent: options.versionLabel, title: `mymonkey ${options.versionLabel}` });
+
+  root.append(panel, tab, version);
 
   const show = () => {
     renderList();
     tab.hidden = true;
     panel.hidden = false;
   };
-  const minimize = (message = 'mymonkey', kind?: 'ok' | 'error') => {
+  /** @type {Panel['minimize']} */
+  const minimize = (message = 'mymonkey', kind) => {
     panel.hidden = true;
     setTabMessage(message);
     tab.classList.toggle('error', kind === 'error');

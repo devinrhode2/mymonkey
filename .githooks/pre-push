@@ -8,6 +8,19 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "pre-push: warning: uncommitted changes are included in this check." >&2
 fi
 
+# core/version.js is what the code shows and deploys; package.json must agree.
+node --input-type=module -e "
+  import { VERSION } from './core/version.js';
+  import pkg from './package.json' with { type: 'json' };
+  if (VERSION !== pkg.version) {
+    console.error('pre-push: core/version.js says ' + VERSION + ' but package.json says ' + pkg.version + '.');
+    process.exit(1);
+  }
+  if (!/^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}$/.test(VERSION)) {
+    console.error('pre-push: version ' + VERSION + ' must be major.minor.patch, each up to 3 digits.');
+    process.exit(1);
+  }
+"
 pnpm compile
 pnpm build
 pnpm build:bookmarklet

@@ -73,6 +73,28 @@
         text-decoration: none;
         cursor: grab;
       }
+      .bookmarklet.secondary {
+        background: none;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+      }
+      .bookmarklet.small {
+        padding: 4px 12px;
+        font-size: 14px;
+      }
+      .versions {
+        list-style: none;
+        padding: 0;
+        max-height: 240px;
+        overflow: auto;
+      }
+      .versions li {
+        margin: 6px 0;
+      }
+      h3 {
+        font-size: 15px;
+        margin: 20px 0 0;
+      }
       .muted {
         color: var(--muted);
       }
@@ -104,6 +126,24 @@
           <li>Paste the code it writes back into mymonkey, then click <strong>Try it</strong> and <strong>Save</strong>.</li>
         </ol>
         <p class="muted">
+          This bookmark always runs the latest mymonkey. Its version shows, tiny, in the page's bottom-left corner.
+        </p>
+        <h3>Pin a version</h3>
+        <p class="muted">
+          A pinned bookmark always runs the version you picked and never updates. To roll back, drag an older one.
+        </p>
+        <ul id="versions" class="versions">
+          <li class="muted">Loading versions…</li>
+        </ul>
+        <h3>Debug build</h3>
+        <p>
+          <a class="bookmarklet secondary" href="__DEBUG_BOOKMARKLET_HREF__">mymonkey debug</a>
+        </p>
+        <p class="muted">
+          Runs mymonkey's source exactly as it is on GitHub, unbundled and unminified, with its comments and JSDoc
+          types, so you can read and step through it in your browser's dev tools.
+        </p>
+        <p class="muted">
           Patches are saved in that site's storage in your browser. One you mark to run automatically runs each time you
           click the bookmark on that site. Some sites block bookmarklets, and patches can't run before you click.
         </p>
@@ -119,5 +159,50 @@
         <a href="https://github.com/devinrhode2/mymonkey">Source on GitHub</a>
       </p>
     </main>
+    <!-- The loader and where builds live, for making pinned bookmarklets. -->
+    <script type="application/json" id="bookmarklet-config">__BOOKMARKLET_CONFIG__</script>
+    <script type="module">
+      /** @type {{ loader: string, pagesUrl: string }} */
+      const { loader, pagesUrl } = JSON.parse(document.getElementById('bookmarklet-config').textContent);
+      const list = document.getElementById('versions');
+
+      /**
+       * A draggable bookmarklet link.
+       * @param {string} text
+       * @param {string} path Where its script is, relative to pagesUrl.
+       * @param {'text/javascript' | 'module'} type
+       * @param {string} className
+       */
+      function bookmarklet(text, path, type, className) {
+        const code = loader.replace('__SCRIPT_URL__', new URL(path, pagesUrl).href).replace('__SCRIPT_TYPE__', type);
+        const a = document.createElement('a');
+        a.className = className;
+        a.textContent = text;
+        a.href = `javascript:${encodeURIComponent(code)}`;
+        return a;
+      }
+
+      try {
+        const res = await fetch('versions.json');
+        if (!res.ok) throw new Error(`versions.json returned ${res.status} ${res.statusText}`);
+        /** @type {string[]} Newest first. */
+        const versions = await res.json();
+        if (versions.length === 0) list.replaceChildren('No versions published yet.');
+        else
+          list.replaceChildren(
+            ...versions.map((version) => {
+              const li = document.createElement('li');
+              li.append(
+                bookmarklet(`mymonkey ${version}`, `v/${version}/mymonkey.js`, 'text/javascript', 'bookmarklet small'),
+                ' ',
+                bookmarklet(`mymonkey ${version} debug`, `v/${version}/debug/bookmarklet/main.js`, 'module', 'bookmarklet small secondary'),
+              );
+              return li;
+            }),
+          );
+      } catch (e) {
+        list.replaceChildren(`Couldn't load the list of versions: ${e}`);
+      }
+    </script>
   </body>
 </html>

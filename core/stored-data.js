@@ -2,7 +2,9 @@
 // the stored data doesn't match it. Other tools, or the user in DevTools,
 // can change this data, so it's checked on every read. When the format
 // changes, migrate it; see docs/contributor/stored-data.md.
-import * as v from 'valibot';
+// A relative path to valibot's ES module, rather than the bare 'valibot',
+// so browsers can load it unbundled in the debug build too.
+import * as v from '../node_modules/valibot/dist/index.mjs';
 
 export const PatchSchema = v.strictObject({
   id: v.string(),
@@ -16,28 +18,37 @@ export const PatchSchema = v.strictObject({
 /** Version 1: a bare array of patches. */
 export const StoredPatchesSchema = v.array(PatchSchema);
 
+/** @typedef {v.InferOutput<typeof PatchSchema>} Patch A saved patch. */
+
 const ISSUES_URL = 'https://github.com/devinrhode2/mymonkey/issues/new';
 
 /** Keep values quoted in messages short, so a link stays a sane length. */
-const clip = (text: string, max = 300) => (text.length > max ? `${text.slice(0, max)}…` : text);
+/** @param {string} text */
+const clip = (text, max = 300) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
 /** Stored data that doesn't match the schema, with what's wrong where. */
 export class StoredDataError extends Error {
-  override name = 'StoredDataError';
+  /** @override */
+  name = 'StoredDataError';
 
-  constructor(
-    /** Where it's stored, e.g. the localStorage key. */
-    readonly location: string,
-    /** One line per problem. */
-    readonly problems: string[],
-    /** The data as stored, shown locally only, never put in the issue link. */
-    readonly stored: string | null,
-  ) {
+  /**
+   * @param {string} location Where it's stored, e.g. the localStorage key.
+   * @param {string[]} problems One line per problem.
+   * @param {string | null} stored The data as stored, shown locally only, never put in the issue link.
+   */
+  constructor(location, problems, stored) {
     super('Stored mymonkey script entry data is malformed');
+    /** @readonly */
+    this.location = location;
+    /** @readonly */
+    this.problems = problems;
+    /** @readonly */
+    this.stored = stored;
   }
 
   /** Everything, for the user to read or hand to an AI. */
-  get details(): string {
+  /** @returns {string} */
+  get details() {
     return [
       `${this.message}.`,
       `Stored in: ${this.location}`,
@@ -52,8 +63,9 @@ export class StoredDataError extends Error {
   /**
    * A link to a prefilled GitHub issue. It lists the problems but not the
    * stored data, which holds the user's patch code.
+   * @returns {string}
    */
-  get issueUrl(): string {
+  get issueUrl() {
     const body = [
       `${this.message}.`,
       '',
@@ -72,10 +84,16 @@ export class StoredDataError extends Error {
   }
 }
 
-/** Parses the stored JSON text, or throws a StoredDataError saying what's wrong. */
-export function parseStoredPatches(location: string, stored: string | null): v.InferOutput<typeof StoredPatchesSchema> {
+/**
+ * Parses the stored JSON text, or throws a StoredDataError saying what's wrong.
+ * @param {string} location
+ * @param {string | null} stored
+ * @returns {Patch[]}
+ */
+export function parseStoredPatches(location, stored) {
   if (stored === null) return [];
-  let json: unknown;
+  /** @type {unknown} */
+  let json;
   try {
     json = JSON.parse(stored);
   } catch (e) {

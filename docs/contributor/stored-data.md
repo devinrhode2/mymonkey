@@ -6,13 +6,13 @@ mymonkey keeps data in the user's browser: the bookmarklet keeps it in each site
 
 | Key | Format | Read and written by |
 |---|---|---|
-| `mymonkey:patches` | JSON array of `Patch` (`StoredPatchesSchema` in `core/stored-data.ts`) | `bookmarklet/storage.ts` |
+| `mymonkey:patches` | JSON array of `Patch` (`StoredPatchesSchema` in `core/stored-data.js`) | `bookmarklet/storage.js` |
 
 This is version 1. It has no version field, so a bare array means version 1.
 
 ## The rules
 
-1. **Validate strictly when reading.** Parse stored data against a schema and throw when it doesn't match. Never fall back to an empty list, drop entries that don't fit, or fill in missing fields quietly. The schemas are [valibot](https://valibot.dev) schemas in `core/stored-data.ts`. A mismatch throws a `StoredDataError`, and the panel shows "Stored mymonkey script entry data is malformed", the full error behind a toggle, and a link to file a GitHub issue. The user is a developer, so they can also hand the error to their AI.
+1. **Validate strictly when reading.** Parse stored data against a schema and throw when it doesn't match. Never fall back to an empty list, drop entries that don't fit, or fill in missing fields quietly. The schemas are [valibot](https://valibot.dev) schemas in `core/stored-data.js`. A mismatch throws a `StoredDataError`, and the panel shows "Stored mymonkey script entry data is malformed", the full error behind a toggle, and a link to file a GitHub issue. The user is a developer, so they can also hand the error to their AI.
 2. **A schema error is how a format change shows up.** When you change what's stored, your own saved data fails the new schema with a validation error. Don't loosen the schema to make the error go away. Write a migration.
 3. **Migrate like a database.** Each format gets a version number. A migration turns version N into version N+1, and reading runs every migration from the stored version up to the current one, in order. The rules are the usual ones for database migrations:
    - The first change adds a version, for example `{ version: 2, patches: [...] }`. The migration from version 1 wraps the bare array.

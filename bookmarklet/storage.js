@@ -1,24 +1,33 @@
 // Bookmarklet storage: patches live in the page's own localStorage, so
 // each site keeps its own list and nothing leaves the browser.
-import type { Patch, PatchStore } from '../core/patches.ts';
-import { parseStoredPatches } from '../core/stored-data.ts';
+import { parseStoredPatches } from '../core/stored-data.js';
+
+/**
+ * @import { PatchStore } from '../core/patches.js'
+ * @import { Patch } from '../core/stored-data.js'
+ */
 
 const KEY = 'mymonkey:patches';
 
 /**
  * Throws when storage is blocked, or a StoredDataError when the saved
  * data is malformed, rather than pretending there are no patches.
+ * @returns {Patch[]}
  */
-function read(): Patch[] {
+function read() {
   return parseStoredPatches(`localStorage["${KEY}"]`, localStorage.getItem(KEY));
 }
 
-/** Throws when the page blocks storage, so the panel can say so. */
-function write(patches: Patch[]) {
+/**
+ * Throws when the page blocks storage, so the panel can say so.
+ * @param {Patch[]} patches
+ */
+function write(patches) {
   localStorage.setItem(KEY, JSON.stringify(patches));
 }
 
-export const localStoragePatchStore: PatchStore = {
+/** @type {PatchStore} */
+export const localStoragePatchStore = {
   list: read,
   save(patch) {
     const patches = read();

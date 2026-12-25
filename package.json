@@ -1,6 +1,6 @@
 {
   "name": "mymonkey",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Describe a change to any website and get a userscript that makes it.",
   "type": "module",
@@ -9,7 +9,9 @@
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
-    "build:bookmarklet": "vite build -c vite.bookmarklet.config.ts",
+    "build:debug": "wxt build --mode debug",
+    "build:firefox:debug": "wxt build -b firefox --mode debug",
+    "build:bookmarklet": "vite build -c vite.bookmarklet.config.js",
     "deploy:pages": "scripts/deploy-pages.sh",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
@@ -18,6 +20,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
+    "@tsconfig/strictest": "^2.0.9",
     "typescript": "^5.9.3",
     "vite": "^8.1.5",
     "web-ext": "^10.5.0",
