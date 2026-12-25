@@ -7,7 +7,7 @@
 // edge. With none to run, or when one fails, it opens the panel. Clicking
 // it again toggles the panel.
 //
-// It's bundled into one classic script two ways, published on the prod
+// It's bundled into one classic script two ways, published on the gh-pages
 // branch: bookmarklet/minified/mymonkey.js, and bookmarklet/debug/mymonkey.js,
 // unminified with JSDoc comments and an inline source map back to the
 // repo's files. Bookmarklets made before 0.3.0 load mymonkey.js and
