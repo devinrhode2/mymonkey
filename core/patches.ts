@@ -1,15 +1,11 @@
 // A saved patch, and the storage interface each build provides: the
 // bookmarklet keeps patches in the page's localStorage, the extension
 // will use extension storage.
+import type { InferOutput } from 'valibot';
+import type { PatchSchema } from './stored-data.ts';
 
-export interface Patch {
-  id: string;
-  name: string;
-  code: string;
-  /** Run when mymonkey opens on a matching page. */
-  autoRun: boolean;
-  savedAt: string;
-}
+/** A saved patch. Its fields are checked by `PatchSchema` when read. */
+export type Patch = InferOutput<typeof PatchSchema>;
 
 export interface PatchStore {
   list(): Patch[];
