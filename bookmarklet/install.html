@@ -53,6 +53,19 @@
         margin: 4px 0 0;
         color: var(--muted);
       }
+      .alpha {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 1px 8px;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        vertical-align: middle;
+      }
       section {
         background: var(--card);
         border: 1px solid var(--line);
@@ -131,8 +144,9 @@
       <header>
         <img src="logo.svg" alt="" />
         <div>
-          <h1>mymonkey</h1>
+          <h1>mymonkey <span class="alpha">alpha</span></h1>
           <p>Change any website by describing what you want to your own AI.</p>
+          <p>It's early: expect rough edges and breaking changes. Pin a version if you need one that holds still.</p>
         </div>
       </header>
 
