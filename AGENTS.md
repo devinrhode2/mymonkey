@@ -15,7 +15,7 @@ This repo keeps a trace of Devin's thinking as it changes direction. Git history
 # Code
 
 - **JavaScript with JSDoc types, checked by `tsc` against `@tsconfig/strictest`.** Write `.js`, not `.ts`, and put types in JSDoc comments (`@param`, `@typedef`, `@import`, `/** @type */` casts). `tsc` only checks; Vite bundles the code into classic scripts, without ES modules. `pnpm compile` must pass.
-- **The bookmarklet must never break.** Every URL a bookmarklet has ever loaded from the `prod` branch must keep working: never move, rename or delete a published file, and never change a file under `v/<version>/`. Add new paths instead, and keep updating the old ones. `scripts/deploy-pages.sh` refuses to remove or move files.
+- **The bookmarklet must never break.** Every URL a bookmarklet has ever loaded from the `gh-pages` branch must keep working: never move, rename or delete a published file, and never change a file under `v/<version>/`. Add new paths instead, and keep updating the old ones. `scripts/deploy-pages.sh` refuses to remove or move files.
 - **Bump `core/version.js` and `package.json` together before each deploy.** Every deploy publishes a version that pinned bookmarklets depend on, and published versions never change.
 
 - **Stored data is a database.** The data we keep in the user's browser (localStorage now, extension storage later) is validated strictly with valibot, and when its format changes, a validation error shows up and we write a migration from the old format to the new one, the way database migrations work. Read [docs/contributor/stored-data.md](docs/contributor/stored-data.md) before changing anything that's stored.

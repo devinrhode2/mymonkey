@@ -1,5 +1,5 @@
 // Builds the bookmarklet's files and the page that installs it, into
-// .output/pages. scripts/deploy-pages.sh commits that folder to the prod
+// .output/pages. scripts/deploy-pages.sh publishes that folder to the gh-pages
 // branch, which GitHub Pages and jsDelivr both serve. Set
 // MYMONKEY_PAGES_URL and MYMONKEY_CDN_URL to host it somewhere else.
 //
@@ -18,7 +18,7 @@ import { VERSION } from './core/version.js';
 /** @import { Plugin } from 'vite' */
 
 const pagesUrl = process.env['MYMONKEY_PAGES_URL'] ?? 'https://devinrhode2.github.io/mymonkey/';
-const cdnUrl = process.env['MYMONKEY_CDN_URL'] ?? 'https://cdn.jsdelivr.net/gh/devinrhode2/mymonkey@prod/';
+const cdnUrl = process.env['MYMONKEY_CDN_URL'] ?? 'https://cdn.jsdelivr.net/gh/devinrhode2/mymonkey@gh-pages/';
 
 const minifiedPath = 'bookmarklet/minified/mymonkey.js';
 const debugPath = 'bookmarklet/debug/mymonkey.js';
