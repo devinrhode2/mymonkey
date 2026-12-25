@@ -66,7 +66,7 @@ The code is JavaScript with JSDoc type annotations, type-checked by `tsc` agains
 
 Each build also comes as a debug build:
 
-- **Bookmarklet:** the debug bookmarklet loads `mymonkey.debug.js`, unminified, with JSDoc comments and an inline source map of the repo's files, exactly as they are.
+- **Bookmarklet:** the debug bookmarklet loads `bookmarklet/debug/mymonkey.js`, unminified, with JSDoc comments and an inline source map of the repo's files, exactly as they are.
 - **Extensions:** `pnpm build:debug` and `pnpm build:firefox:debug` build them unminified, with inline source maps back to the source.
 
 ```sh
@@ -76,20 +76,29 @@ pnpm dev:firefox
 pnpm build                 # writes .output/chrome-mv3
 pnpm build:debug           # writes .output/chrome-mv3-debug, unminified
 pnpm build:bookmarklet     # writes the bookmarklet's site to .output/pages
-pnpm deploy:pages          # publishes .output/pages to GitHub Pages (run on main)
+pnpm deploy:pages          # commits .output/pages to the prod branch (run on main)
 pnpm compile               # type-check
 ```
 
 ### Versions and deploying
 
-The version is in `core/version.js`, and `package.json` must match (the pre-push hook checks). Each part goes up to 3 digits. `pnpm deploy:pages` publishes the bookmarklet in two places:
+**The bookmarklet must never break.** Every URL a bookmarklet has ever loaded keeps working, forever. `pnpm deploy:pages` commits the build to the `prod` branch, which is served two ways:
 
-- **At the root:** the auto-updating bookmarklets load it. This is the default.
+- **jsDelivr** (`https://cdn.jsdelivr.net/gh/devinrhode2/mymonkey@prod/`): fast loads. The regular bookmarklet uses it by default.
+- **GitHub Pages** (`https://devinrhode2.github.io/mymonkey/`): fast updates. The debug bookmarklet uses it by default.
+
+People pick one on the install page. If it doesn't load, the bookmarklet tries the other, and if neither does, it runs a snapshot of the minified build embedded in the bookmarklet itself. After each deploy the script asks jsDelivr to purge the files that changed, so updates usually reach it in minutes (otherwise up to 12 hours). Neither host lets us set our own cache headers, so `stale-while-revalidate` isn't an option without moving to a host that does.
+
+The deploy only adds and updates files, and refuses to remove or move one. `prod` continues the history of `gh-pages`, which GitHub Pages served before 0.3.0, so it still has `mymonkey.js` and `mymonkey.debug.js` at the root for older bookmarks, and it keeps updating them.
+
+The version is in `core/version.js`, and `package.json` must match (the pre-push hook checks). Each part goes up to 3 digits. Each deploy publishes the bookmarklet in two places:
+
+- **At `bookmarklet/minified/` and `bookmarklet/debug/`:** the auto-updating bookmarklets load it. This is the default.
 - **Under `v/<version>/`:** pinned bookmarklets load it. Published versions never change, so bump the version before each deploy; the script refuses otherwise.
 
-The install page lists every published version from `versions.json`, so people can pin one or roll back. mymonkey shows its version, tiny, in the page's bottom-left corner.
+The install page lists every published version from `versions.json`, so people can pin one or roll back. mymonkey shows its version, tiny, in the page's bottom-left corner, along with where it loaded from (jsDelivr, GitHub or snapshot).
 
-To try the bookmarklet locally, build with `MYMONKEY_PAGES_URL=http://localhost:8765/ pnpm build:bookmarklet`, serve `.output/pages` on that port, and open it.
+To try the bookmarklet locally, build with `MYMONKEY_PAGES_URL=http://localhost:8765/ MYMONKEY_CDN_URL=http://localhost:8766/ pnpm build:bookmarklet`, serve `.output/pages` on both ports, and open it. Stop either server to watch the bookmarklet fall back. To try a deploy without touching GitHub, set `MYMONKEY_DEPLOY_REMOTE` to a local bare repo that has a `prod` branch.
 
 Chrome won't run userscripts until you turn on **Allow User Scripts** on the extension's details page (`chrome://extensions`). In Firefox, the extension has to ask for the `userScripts` permission while it's running.
 
