@@ -1,40 +1,27 @@
 // Builds the bookmarklet's files and the page that installs it, into
-// .output/pages. scripts/deploy-pages.sh publishes that folder to GitHub
-// Pages. Set MYMONKEY_PAGES_URL to host it somewhere else.
+// .output/pages. scripts/deploy-pages.sh commits that folder to the prod
+// branch, which GitHub Pages and jsDelivr both serve. Set
+// MYMONKEY_PAGES_URL and MYMONKEY_CDN_URL to host it somewhere else.
 //
 // It runs twice, building the same code two ways, both classic scripts:
-// - `vite build -c vite.bookmarklet.config.js` writes mymonkey.js,
-//   minified, and the install page and the files the script fetches.
-// - `--mode debug` adds mymonkey.debug.js: unminified, JSDoc comments
-//   kept, with an inline source map holding the repo's files exactly.
+// - `vite build -c vite.bookmarklet.config.js` writes
+//   bookmarklet/minified/mymonkey.js, and the install page and the files
+//   the script fetches.
+// - `--mode debug` adds bookmarklet/debug/mymonkey.js: unminified, JSDoc
+//   comments kept, with an inline source map holding the repo's files
+//   exactly.
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { bookmarkletHref, loaderCode } from './bookmarklet/href.js';
+import { VERSION } from './core/version.js';
 
 /** @import { Plugin } from 'vite' */
 
 const pagesUrl = process.env['MYMONKEY_PAGES_URL'] ?? 'https://devinrhode2.github.io/mymonkey/';
+const cdnUrl = process.env['MYMONKEY_CDN_URL'] ?? 'https://cdn.jsdelivr.net/gh/devinrhode2/mymonkey@prod/';
 
-/**
- * bookmarklet/loader.js on one line, comments dropped, placeholders kept.
- * @returns {string}
- */
-function loaderCode() {
-  return readFileSync('bookmarklet/loader.js', 'utf8')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith('//'))
-    .join('');
-}
-
-/**
- * The bookmarklet as a javascript: link.
- * @param {string} scriptPath Where its script is, relative to pagesUrl.
- * @returns {string}
- */
-function bookmarkletHref(scriptPath) {
-  const code = loaderCode().replace('__SCRIPT_URL__', new URL(scriptPath, pagesUrl).href);
-  return `javascript:${encodeURIComponent(code)}`;
-}
+const minifiedPath = 'bookmarklet/minified/mymonkey.js';
+const debugPath = 'bookmarklet/debug/mymonkey.js';
 
 /** @param {string} text */
 const escapeAttribute = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -46,13 +33,29 @@ const escapeAttribute = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&qu
 function pagesFiles() {
   return {
     name: 'mymonkey-pages-files',
-    generateBundle() {
+    generateBundle(_options, bundle) {
+      const chunk = bundle[minifiedPath];
+      if (chunk?.type !== 'chunk') throw new Error(`${minifiedPath} is missing from the build`);
+      const loader = loaderCode();
+      const snapshot = { code: chunk.code, root: pagesUrl };
+      /** @param {string} path */
+      const cdn = (path) => ({ url: new URL(path, cdnUrl).href, fresh: true });
+      /** @param {string} path */
+      const pages = (path) => ({ url: new URL(path, pagesUrl).href, fresh: true });
+      // The default links, which work before the page's script runs:
+      // jsDelivr first for the regular build, GitHub first for debug.
+      const href = bookmarkletHref(loader, [cdn(minifiedPath), pages(minifiedPath)], snapshot);
+      const debugHref = bookmarkletHref(loader, [pages(debugPath), cdn(debugPath)], snapshot);
       const installPage = readFileSync('bookmarklet/install.html', 'utf8')
-        .replace('__BOOKMARKLET_HREF__', escapeAttribute(bookmarkletHref('mymonkey.js')))
-        .replace('__DEBUG_BOOKMARKLET_HREF__', escapeAttribute(bookmarkletHref('mymonkey.debug.js')))
-        // For the page to make a bookmarklet per published version. `<` is
-        // escaped so nothing in it can close the <script> it sits in.
-        .replace('__BOOKMARKLET_CONFIG__', JSON.stringify({ loader: loaderCode(), pagesUrl }).replace(/</g, '\\u003c'));
+        .replace('__BOOKMARKLET_HREF__', () => escapeAttribute(href))
+        .replace('__DEBUG_BOOKMARKLET_HREF__', () => escapeAttribute(debugHref))
+        // For the page to remake links for another host or a pinned
+        // version. `<` is escaped so nothing in it can close the <script>
+        // it sits in.
+        .replace('__BOOKMARKLET_CONFIG__', () =>
+          JSON.stringify({ loader, pagesUrl, cdnUrl, version: VERSION, snapshot: chunk.code }).replace(/</g, '\\u003c'),
+        )
+        .replace('__BOOKMARKLET_HREF_FUNCTION__', () => bookmarkletHref.toString());
       /** @type {Record<string, string>} */
       const files = {
         'index.html': installPage,
@@ -90,7 +93,7 @@ export default defineConfig(({ mode }) => {
         entry: 'bookmarklet/main.js',
         formats: ['iife'],
         name: 'mymonkey',
-        fileName: () => (debug ? 'mymonkey.debug.js' : 'mymonkey.js'),
+        fileName: () => (debug ? debugPath : minifiedPath),
       },
     },
   };
