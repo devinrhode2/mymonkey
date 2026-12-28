@@ -15,6 +15,8 @@ This repo keeps a trace of Devin's thinking as it changes direction. Git history
 # Code
 
 - **JavaScript with JSDoc types, checked by `tsc` against `@tsconfig/strictest`.** Write `.js`, not `.ts`, and put types in JSDoc comments (`@param`, `@typedef`, `@import`, `/** @type */` casts). `tsc` only checks; Vite bundles the code into classic scripts, without ES modules. `pnpm compile` must pass.
+- **Read [docs/contributor/decisions.md](docs/contributor/decisions.md) before proposing a direction.** It lists what Devin has already settled or rejected (no GitHub Actions, no ES modules, no analytics, no `prod` branch, and more). Don't reopen one without asking.
+- **Read [docs/contributor/caching-and-updates.md](docs/contributor/caching-and-updates.md) before touching the loader, hosts, deploy or version check,** and [docs/contributor/agent-workflow.md](docs/contributor/agent-workflow.md) for how to ship and test. Cloudflare is parked; don't finish it without asking.
 - **The bookmarklet must never break.** Every URL a bookmarklet has ever loaded from the `gh-pages` branch must keep working: never move, rename or delete a published file, and never change a file under `v/<version>/`. Add new paths instead, and keep updating the old ones. `scripts/deploy-pages.sh` refuses to remove or move files.
 - **Bump `core/version.js` and `package.json` together before each deploy.** Every deploy publishes a version that pinned bookmarklets depend on, and published versions never change.
 
