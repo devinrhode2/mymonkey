@@ -82,6 +82,7 @@
         height: auto;
         border-radius: 10px;
       }
+      .download,
       .bookmarklet {
         display: inline-block;
         padding: 10px 18px;
@@ -90,6 +91,8 @@
         color: #fff;
         font-weight: 600;
         text-decoration: none;
+      }
+      .bookmarklet {
         cursor: grab;
       }
       .bookmarklet.secondary {
@@ -190,8 +193,28 @@
         </div>
       </header>
 
+      <section id="edge-android">
+        <h2>Edge for Android</h2>
+        <p><a class="download" href="https://raw.githubusercontent.com/devinrhode2/mymonkey/abe6829e6da82382889a9ab906eba0002cd6e958/downloads/mymonkey-0.3.8-edge-android.crx">Download mymonkey 0.3.8 (.crx)</a></p>
+        <details>
+          <summary>How to install in Edge Canary</summary>
+          <ol>
+            <li>Download the file on your phone and leave it in Downloads.</li>
+            <li>In Microsoft Edge Canary, open <strong>Settings → About Microsoft Edge</strong>.
+              Tap the version number repeatedly until developer options are enabled.</li>
+            <li>Go back to <strong>Settings → Developer options → Extension install by CRX</strong>.
+              Choose the file in Downloads and review the permissions.</li>
+            <li>Open a website and tap <strong>Menu → Extensions → mymonkey</strong>.
+              Tap again to toggle the panel.</li>
+          </ol>
+          <p>If the CRX option is missing, update Canary. Some Edge builds only support store installs.</p>
+          <p>This experimental build runs when tapped. The site can read and change patches saved in its
+            local storage. Only run code you trust. Install a newer CRX manually to update.</p>
+        </details>
+      </section>
+
       <section class="compat-failed">
-        <h2>This browser can't run mymonkey</h2>
+        <h2>The bookmarklet couldn't run in this browser</h2>
         <p>mymonkey needs a modern browser, like a current Chrome, Edge, Firefox or Safari. Running it here failed:</p>
         <pre id="compat-error"></pre>
       </section>

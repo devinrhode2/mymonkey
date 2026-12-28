@@ -2,13 +2,22 @@
 
 > **mymonkey is alpha software.** It works, but expect rough edges and breaking changes. [Pin a version](https://devinrhode2.github.io/mymonkey/#versions) if you need one that holds still.
 
-**Install:** [Bookmarklet](https://devinrhode2.github.io/mymonkey/) · Chrome extension (coming soon) · Firefox add-on (coming soon) · Edge add-on (coming soon)
+**Install:** [Bookmarklet](https://devinrhode2.github.io/mymonkey/) · Chrome extension (coming soon) · Firefox add-on (coming soon) · [Edge for Android](#edge-for-android)
 
 Greasemonkey and Tampermonkey for the AI era. Describe the change you want to a website, your AI writes the patch, and mymonkey runs it. A patch is a userscript: JavaScript with standard Greasemonkey metadata at the top that says where and when it runs. To make one, mymonkey gives you [instructions to paste into any AI](docs/user/skills/create-patch.md). The goal is for it to work on every major browser.
 
 The extension is the first step. The longer-term goal for mymonkey is an open-source marketplace for website patches and for the algorithms people use to discover them. Read [docs/mymonkey.md](docs/mymonkey.md) for the vision, prior art and architecture.
 
 > **Status (2026-12-23):** The bookmarklet works: paste create-patch instructions into your AI, paste its code back, and save patches that can run each time you click the bookmark. The [WXT](https://wxt.dev/) extension builds for Chrome and Firefox but doesn't do anything yet. This README is the handoff for planning and proof-of-concept (POC) work.
+
+## Edge for Android
+
+1. [Download mymonkey 0.3.8 (.crx)](https://raw.githubusercontent.com/devinrhode2/mymonkey/abe6829e6da82382889a9ab906eba0002cd6e958/downloads/mymonkey-0.3.8-edge-android.crx) on your phone. Leave the file in Downloads.
+2. In **Microsoft Edge Canary** for Android, go to **Settings → About Microsoft Edge**. Tap the version number repeatedly until developer options are enabled.
+3. Return to **Settings → Developer options → Extension install by CRX**. Pick the file in Downloads and review the permissions. If the CRX option is missing, update Canary. Some Edge builds only support store installs.
+4. Open a normal website and tap **Menu → Extensions → mymonkey**. Tap again to toggle the panel.
+
+This experimental package runs the bookmarklet panel on demand. Patches stay in the site's local storage, where the site can read and change them. Only run code you trust. Site security policies can block patches. To update, install a newer CRX manually.
 
 ## Proof of concept
 
