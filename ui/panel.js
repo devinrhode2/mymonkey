@@ -9,6 +9,7 @@ import { patchMatchesUrl } from '../core/match.js';
 import { parseMetadata } from '../core/metadata.js';
 import { newPatchId } from '../core/patches.js';
 import { StoredDataError } from '../core/stored-data.js';
+import { isNewer } from '../core/version.js';
 import { panelStyles } from './styles.js';
 
 /**
@@ -207,7 +208,10 @@ function versionView(info) {
   });
   /** @param {string} latest */
   function showLatest(latest) {
-    if (latest === info.version) {
+    // Older counts as up to date too: right after a deploy, GitHub Pages
+    // can serve a cached versions.json for up to 10 minutes that doesn't
+    // list the version that's already running.
+    if (!isNewer(latest, info.version)) {
       updateStatus.textContent = 'Up to date.';
       updateStatus.className = 'status ok';
       return;
