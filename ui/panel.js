@@ -119,8 +119,8 @@ function readErrorView(e) {
 /**
  * The version, always shown while mymonkey is on the page, in the
  * bottom-left corner where browsers show a link's address on hover. When
- * a newer version is out it grows a little and gets a yellow dot.
- * Clicking it opens the version manager: what's running, whether it's
+ * a newer version is out it grows a little and gets a yellow dot. While
+ * it checks for one, it shimmers. Clicking it opens the version manager: what's running, whether it's
  * current, how this bookmark updates, and a link to change that.
  * @param {VersionInfo} info
  * @returns {{ version: HTMLButtonElement, manager: HTMLElement }}
@@ -129,7 +129,12 @@ function versionView(info) {
   const kind = [...(info.pinned ? ['pinned'] : []), ...(info.debug ? ['debug'] : [])];
   const labelText = [info.version, ...kind].join(' ');
   const dot = h('span', { className: 'dot', hidden: true });
-  const version = h('button', { type: 'button', className: 'version' }, dot, labelText);
+  const version = h(
+    'button',
+    { type: 'button', className: 'version checking' },
+    dot,
+    h('span', { className: 'label', textContent: labelText }),
+  );
   /** @param {string} state */
   const describe = (state) => {
     version.title = `mymonkey ${labelText}${state}`;
@@ -137,7 +142,7 @@ function versionView(info) {
   };
   describe('');
 
-  const updateStatus = h('p', { className: 'status', textContent: 'Checking for updates…' });
+  const updateStatus = h('p', { className: 'status checking', textContent: 'Checking for updates…' });
   const closeButton = h('button', { type: 'button', className: 'link close', textContent: '×' });
   closeButton.setAttribute('aria-label', 'Close the version manager');
   /** @param {string} term @param {string} detail */
@@ -188,31 +193,38 @@ function versionView(info) {
     if (e.key === 'Escape') close();
   });
 
-  info.latest().then(
-    (latest) => {
-      if (latest === info.version) {
-        updateStatus.textContent = 'Up to date.';
-        updateStatus.className = 'status ok';
-        return;
-      }
-      version.classList.add('outdated');
-      dot.hidden = false;
-      describe(`, ${latest} is available`);
-      updateStatus.replaceChildren(h('span', { className: 'dot' }), `${latest} is available.`);
-      if (info.pinned) tip.textContent = `To update, drag the ${latest} or auto-updating bookmark from the install page.`;
-      else if (info.source === 'jsDelivr') {
-        tip.textContent =
-          "jsDelivr can take a while to pick up a new version. Load from GitHub instead for faster updates.";
-      } else if (info.source === 'snapshot') {
-        tip.textContent = 'It will update once a host loads again.';
-      } else tip.textContent = 'Your browser is fetching it in the background. Reload the page and click the bookmark again to run it.';
-      tip.hidden = false;
-    },
-    (e) => {
-      updateStatus.textContent = `Couldn't check for updates: ${String(e)}`;
+  // The check glows for at least one sweep of the shimmer, so you see it
+  // happen even when the answer comes back right away.
+  const glow = new Promise((resolve) => setTimeout(resolve, 1200));
+  Promise.allSettled([info.latest(), glow]).then(([result]) => {
+    version.classList.remove('checking');
+    updateStatus.classList.remove('checking');
+    if (result.status === 'fulfilled') showLatest(result.value);
+    else {
+      updateStatus.textContent = `Couldn't check for updates: ${String(result.reason)}`;
       updateStatus.className = 'status error';
-    },
-  );
+    }
+  });
+  /** @param {string} latest */
+  function showLatest(latest) {
+    if (latest === info.version) {
+      updateStatus.textContent = 'Up to date.';
+      updateStatus.className = 'status ok';
+      return;
+    }
+    version.classList.add('outdated');
+    dot.hidden = false;
+    describe(`, ${latest} is available`);
+    updateStatus.replaceChildren(h('span', { className: 'dot' }), `${latest} is available.`);
+    if (info.pinned) tip.textContent = `To update, drag the ${latest} or auto-updating bookmark from the install page.`;
+    else if (info.source === 'jsDelivr') {
+      tip.textContent =
+        "jsDelivr can take a while to pick up a new version. Load from GitHub instead for faster updates.";
+    } else if (info.source === 'snapshot') {
+      tip.textContent = 'It will update once a host loads again.';
+    } else tip.textContent = 'Your browser is fetching it in the background. Reload the page and click the bookmark again to run it.';
+    tip.hidden = false;
+  }
 
   return { version, manager };
 }
