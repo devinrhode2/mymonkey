@@ -135,7 +135,8 @@ export const panelStyles = `
   While mymonkey checks for an update, the version and the manager's
   "Checking for updates…" shimmer, like AI tools' "thinking" text: a
   blue-violet-pink light sweeps across the text, and the version glows a
-  little. --text is the text's own color, outside the light.
+  little. --text is the text's own color, outside the light. With reduced
+  motion, the light and glow hold still instead.
 */
 .version .label { --text: #3c4043; }
 .version.checking .label, .status.checking {
@@ -188,7 +189,12 @@ export const panelStyles = `
 @media (prefers-reduced-motion: reduce) {
   .version { transition: none; }
   .tab { transition: none; }
-  .version.checking, .version.checking .label, .status.checking { animation: none; }
+  /*
+    Nothing moves, but the check still shows: the light holds still
+    across the text and the box keeps a steady glow until it's done.
+  */
+  .version.checking .label, .status.checking { animation: none; background-position: 50% 0; }
+  .version.checking { animation: none; box-shadow: 0 0 6px rgb(161 66 244 / 0.5); }
 }
 header { display: flex; align-items: center; justify-content: space-between; }
 header strong { font-size: 16px; }
