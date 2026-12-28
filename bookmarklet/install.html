@@ -76,6 +76,12 @@
       h2 {
         font-size: 18px;
       }
+      video {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+      }
       .bookmarklet {
         display: inline-block;
         padding: 10px 18px;
@@ -219,6 +225,23 @@
           It never breaks: if its first host doesn't load, it tries a second, and if neither does, it runs the backup
           copy saved in the bookmark.
         </p>
+        <h3 id="edge-demo">Watch mymonkey and Copilot in Microsoft Edge</h3>
+        <p>
+          On desktop, open Copilot beside your feed in Edge. This one-minute demo shows how to add more space
+          between posts on Twitter (X) and save the change.
+        </p>
+        <video
+          aria-labelledby="edge-demo"
+          controls
+          playsinline
+          preload="none"
+          width="1920"
+          height="1080"
+          poster="media/edge-copilot-twitter.jpg"
+          src="media/edge-copilot-twitter.mp4"
+        >
+          <a href="media/edge-copilot-twitter.mp4">Watch the Edge walkthrough (MP4)</a>
+        </video>
         <h3>Pin a version</h3>
         <p class="muted">
           A pinned bookmark always runs the version you picked and never updates. To roll back, drag an older one.

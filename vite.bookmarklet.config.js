@@ -96,9 +96,12 @@ function pagesFiles() {
           JSON.stringify({ loader, pagesUrl, hosts, version: VERSION, snapshot: chunk.code }).replace(/</g, '\\u003c'),
         )
         .replace('__BOOKMARKLET_HREF_FUNCTION__', () => bookmarkletHref.toString());
-      /** @type {Record<string, string>} */
+      /** @type {Record<string, string | Uint8Array>} */
       const files = {
         'index.html': installPage,
+        // Install-page media stays outside the folders copied into each pinned version.
+        'media/edge-copilot-twitter.jpg': readFileSync('docs/user/edge-copilot-twitter.jpg'),
+        'media/edge-copilot-twitter.mp4': readFileSync('docs/user/edge-copilot-twitter.mp4'),
         'logo.svg': readFileSync('assets/logo.svg', 'utf8'),
         'assets/logo.svg': readFileSync('assets/logo.svg', 'utf8'),
         'docs/user/skills/create-patch.md': readFileSync('docs/user/skills/create-patch.md', 'utf8'),
