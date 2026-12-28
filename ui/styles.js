@@ -131,6 +131,30 @@ export const panelStyles = `
 .version:hover, .version:focus-visible { transform: scale(0.7); }
 .version.outdated { transform: scale(0.75); }
 .version.outdated:hover, .version.outdated:focus-visible { transform: scale(1); }
+/*
+  While mymonkey checks for an update, the version and the manager's
+  "Checking for updates…" shimmer, like AI tools' "thinking" text: a
+  blue-violet-pink light sweeps across the text, and the version glows a
+  little. --text is the text's own color, outside the light.
+*/
+.version .label { --text: #3c4043; }
+.version.checking .label, .status.checking {
+  color: transparent;
+  background: linear-gradient(100deg, var(--text) 40%, #4285f4 45%, #a142f4 50%, #ef4f9b 55%, var(--text) 60%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 1.2s linear infinite;
+}
+.status.checking { --text: var(--fg); }
+.version.checking { animation: glow 1.2s ease-in-out infinite alternate; }
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@keyframes glow {
+  from { box-shadow: 0 0 2px rgb(161 66 244 / 0.25); }
+  to { box-shadow: 0 0 8px rgb(161 66 244 / 0.6); }
+}
 .dot {
   display: inline-block;
   flex: none;
@@ -159,10 +183,12 @@ export const panelStyles = `
 .manager p { margin: 8px 0 0; }
 @media (prefers-color-scheme: dark) {
   .version { background: #35363a; border-color: #5f6368; color: #e8eaed; }
+  .version .label { --text: #e8eaed; }
 }
 @media (prefers-reduced-motion: reduce) {
   .version { transition: none; }
   .tab { transition: none; }
+  .version.checking, .version.checking .label, .status.checking { animation: none; }
 }
 header { display: flex; align-items: center; justify-content: space-between; }
 header strong { font-size: 16px; }
