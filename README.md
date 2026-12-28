@@ -86,7 +86,7 @@ pnpm compile               # type-check
 
 - **GitHub Pages** (`https://devinrhode2.github.io/mymonkey/`): fast updates.
 - **jsDelivr** (`https://cdn.jsdelivr.net/gh/devinrhode2/mymonkey@gh-pages/`): fast loads but slow to update. After each deploy the script asks jsDelivr to purge the files that changed, which helps but doesn't always work right away.
-- **Cloudflare, on mymonkey's own domain (pending):** `scripts/deploy-cloudflare.sh` copies `gh-pages` there, with `cloudflare/_headers` sending `stale-while-revalidate`. A click runs the browser's copy at once and fetches any update in the background, so updates arrive one click later, and the yellow dot says when one is waiting. See [Pending: Cloudflare](#pending-cloudflare).
+- **Cloudflare, on mymonkey's own domain (parked):** `scripts/deploy-cloudflare.sh` copies `gh-pages` there, with `cloudflare/_headers` sending `stale-while-revalidate`. A click runs the browser's copy at once and fetches any update in the background, so updates arrive one click later, and the yellow dot says when one is waiting. See [Pending: Cloudflare](#pending-cloudflare).
 
 The build picks the order. Until Cloudflare is set up, the regular bookmarklet tries jsDelivr and then GitHub, and debug tries GitHub and then jsDelivr. Once `cloudflareUrl` is set in `vite.bookmarklet.config.js`, both try Cloudflare and then GitHub. If none loads, the bookmarklet runs a backup copy of the minified build embedded in it.
 
@@ -105,11 +105,13 @@ To try the bookmarklet locally, build with `MYMONKEY_PAGES_URL=http://localhost:
 
 ### Pending: Cloudflare
 
+> **Parked (2026-12-28).** Devin is moving updates to being user-controlled instead of driven by HTTP caching, which "takes cloudflare out of the picture completely." Don't finish this setup without asking. See [docs/contributor/caching-and-updates.md](docs/contributor/caching-and-updates.md).
+
 Everything for Cloudflare is in place except the account. To finish:
 
 1. Create a Cloudflare account for mymonkey. Turn on two-factor sign-in, with a passkey or security key if you can.
 2. Buy the domain through Cloudflare Registrar, in that account.
-3. Create an API token from the **Edit Cloudflare Workers** template, limited to that account and the domain's zone. Give it an expiry date if you like; making a new one is quick.
+3. Create a **custom** API token with only the permissions in [docs/contributor/security.md](docs/contributor/security.md#deploy-credentials), limited to that account and the domain's zone. The "Edit Cloudflare Workers" template grants more than we need. Give it an expiry date if you like; making a new one is quick.
 4. Save the token in the macOS Keychain, and nowhere else:
 
    ```sh
