@@ -8,6 +8,7 @@
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
+    "build:edge-android": "sh scripts/build-edge-android.sh",
     "build:firefox": "wxt build -b firefox",
     "build:debug": "wxt build --mode debug",
     "build:firefox:debug": "wxt build -b firefox --mode debug",

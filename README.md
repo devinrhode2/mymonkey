@@ -80,6 +80,19 @@ pnpm deploy:pages          # publishes .output/pages to gh-pages (run on main)
 pnpm compile               # type-check
 ```
 
+### Build the Edge Android CRX
+
+Run `pnpm build:edge-android` with Chrome installed. Set `CHROME_BIN` if Chrome is outside its default macOS location. The script signs the bundled bookmarklet panel and the worker in `edge-android/` with `~/.config/mymonkey/edge-android.pem`. For your own build, generate a separate key once and keep it private. Reuse it for updates so the extension ID stays the same.
+
+```sh
+mkdir -p "$HOME/.config/mymonkey"
+export MYMONKEY_EDGE_KEY="$HOME/.config/mymonkey/personal.pem"
+test -e "$MYMONKEY_EDGE_KEY" || (umask 077 && openssl genrsa -out "$MYMONKEY_EDGE_KEY" 2048)
+pnpm build:edge-android
+```
+
+The signed file lands in `.output/`. For a public update, sign with the original release key, copy the versioned CRX into `downloads/` in a separate commit and update the download links in this README and `bookmarklet/install.html`. Pages builds need no signing key.
+
 ### Versions and deploying
 
 **The bookmarklet must never break.** Every URL a bookmarklet has ever loaded keeps working, forever. `pnpm deploy:pages` publishes the build to the `gh-pages` branch, which is served by:
