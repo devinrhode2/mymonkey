@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="56 96 400 400" width="512" height="512">
   <!--
     The monkey from logo.svg on a transparent background, cropped closer so
-    it reads at the minimized tab's size. The tab's CSS paints the brown
+    it reads at the minimized tab's size. The tab's CSS paints the fill
     behind it. Change the monkey in both files.
   -->
   <defs>
