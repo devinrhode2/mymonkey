@@ -120,7 +120,7 @@ function readErrorView(e) {
  * The version, always shown while mymonkey is on the page, in the
  * bottom-left corner where browsers show a link's address on hover. When
  * a newer version is out it grows a little and gets a yellow dot. While
- * it checks for one, it shimmers. Clicking it opens the version manager: what's running, whether it's
+ * it checks for one, it shines. Clicking it opens the version manager: what's running, whether it's
  * current, how this bookmark updates, and a link to change that.
  * @param {VersionInfo} info
  * @returns {{ version: HTMLButtonElement, manager: HTMLElement }}
@@ -193,10 +193,10 @@ function versionView(info) {
     if (e.key === 'Escape') close();
   });
 
-  // The check glows for at least one sweep of the shimmer, so you see it
-  // happen even when the answer comes back right away.
-  const glow = new Promise((resolve) => setTimeout(resolve, 1200));
-  Promise.allSettled([info.latest(), glow]).then(([result]) => {
+  // The check shines for at least one sweep, so you see it happen even
+  // when the answer comes back right away.
+  const sweep = new Promise((resolve) => setTimeout(resolve, 2200));
+  Promise.allSettled([info.latest(), sweep]).then(([result]) => {
     version.classList.remove('checking');
     updateStatus.classList.remove('checking');
     if (result.status === 'fulfilled') showLatest(result.value);
