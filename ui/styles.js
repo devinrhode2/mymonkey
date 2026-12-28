@@ -54,11 +54,13 @@ export const panelStyles = `
   The minimized tab: a 25px circle holding the logo. Only 4px of it peeks
   out from the right edge. Hovering creeps it out over 15 seconds until
   three quarters of the circle shows; leaving tucks it back quickly.
-  Clicking opens the panel. White in dark mode too, so it reads the same
-  everywhere.
+  Clicking opens the panel. The border and the fill behind the monkey are
+  one brown, the light theme's accent, in dark mode too, so it reads the
+  same everywhere.
 */
 .tab {
   --size: 25px;
+  --brown: #b8621f;
   position: fixed;
   top: 40%;
   right: 0;
@@ -67,9 +69,9 @@ export const panelStyles = `
   width: var(--size);
   height: var(--size);
   padding: 0;
-  border: 2px solid #c7c7cc;
+  border: 3px solid var(--brown);
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--brown);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
   font: 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   cursor: pointer;
