@@ -104,6 +104,7 @@ function pagesFiles() {
         'media/edge-copilot-twitter.mp4': readFileSync('docs/user/edge-copilot-twitter.mp4'),
         'logo.svg': readFileSync('assets/logo.svg', 'utf8'),
         'assets/logo.svg': readFileSync('assets/logo.svg', 'utf8'),
+        'assets/logo-transparent.svg': readFileSync('assets/logo-transparent.svg', 'utf8'),
         'docs/user/skills/create-patch.md': readFileSync('docs/user/skills/create-patch.md', 'utf8'),
         // Serve files as they are, without Jekyll.
         '.nojekyll': '',
