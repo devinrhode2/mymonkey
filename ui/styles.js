@@ -133,28 +133,29 @@ export const panelStyles = `
 .version.outdated:hover, .version.outdated:focus-visible { transform: scale(1); }
 /*
   While mymonkey checks for an update, the version and the manager's
-  "Checking for updates…" shimmer, like AI tools' "thinking" text: a
-  blue-violet-pink light sweeps across the text, and the version glows a
-  little. --text is the text's own color, outside the light. With reduced
-  motion, the light and glow hold still instead.
+  "Checking for updates…" shine the way T3 Code's live tool calls do: the
+  text dims to a secondary gray and a band of full-strength text color
+  sweeps across it, left to right, every 2.2s in 30 steps. The band is
+  5em wide, about T3 Code's 4.5rem at its font size. --dim is the
+  dimmed color and --bright the band's.
 */
-.version .label { --text: #3c4043; }
+.version .label { --dim: #80868b; --bright: #202124; }
+/* Only as wide as its text, so the band never sweeps empty space. */
+.status.checking { --dim: var(--muted); --bright: var(--fg); width: fit-content; }
 .version.checking .label, .status.checking {
   color: transparent;
-  background: linear-gradient(100deg, var(--text) 40%, #4285f4 45%, #a142f4 50%, #ef4f9b 55%, var(--text) 60%) 0 0 / 300% 100%;
+  background-image:
+    linear-gradient(to right, transparent, var(--bright), transparent),
+    linear-gradient(var(--dim), var(--dim));
+  background-repeat: no-repeat;
+  background-size: 5em 100%, 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: shimmer 1.2s linear infinite;
+  animation: shine 2.2s steps(30, end) infinite;
 }
-.status.checking { --text: var(--fg); }
-.version.checking { animation: glow 1.2s ease-in-out infinite alternate; }
-@keyframes shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
-}
-@keyframes glow {
-  from { box-shadow: 0 0 2px rgb(161 66 244 / 0.25); }
-  to { box-shadow: 0 0 8px rgb(161 66 244 / 0.6); }
+@keyframes shine {
+  from { background-position: -5em 0, 0 0; }
+  to { background-position: calc(100% + 5em) 0, 0 0; }
 }
 .dot {
   display: inline-block;
@@ -184,17 +185,16 @@ export const panelStyles = `
 .manager p { margin: 8px 0 0; }
 @media (prefers-color-scheme: dark) {
   .version { background: #35363a; border-color: #5f6368; color: #e8eaed; }
-  .version .label { --text: #e8eaed; }
+  .version .label { --dim: #9aa0a6; --bright: #ffffff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .version { transition: none; }
   .tab { transition: none; }
   /*
-    Nothing moves, but the check still shows: the light holds still
-    across the text and the box keeps a steady glow until it's done.
+    T3 Code drops the shine here. We keep the check visible: the band
+    holds still in the middle of the dimmed text until it's done.
   */
-  .version.checking .label, .status.checking { animation: none; background-position: 50% 0; }
-  .version.checking { animation: none; box-shadow: 0 0 6px rgb(161 66 244 / 0.5); }
+  .version.checking .label, .status.checking { animation: none; background-position: 50% 0, 0 0; }
 }
 header { display: flex; align-items: center; justify-content: space-between; }
 header strong { font-size: 16px; }
