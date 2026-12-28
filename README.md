@@ -132,6 +132,15 @@ Chrome won't run userscripts until you turn on **Allow User Scripts** on the ext
 - [docs/mymonkey.md](docs/mymonkey.md): the full mymonkey vision, prior art, architecture, protected sites and open questions
 - [docs/choosing-sources-and-tuning-discovery-algorithms.md](docs/choosing-sources-and-tuning-discovery-algorithms.md): original prompts and design notes from 2026-12-19
 
+For contributors and agents:
+
+- [docs/contributor/decisions.md](docs/contributor/decisions.md): settled questions, with Devin's words, so nobody reopens them by accident
+- [docs/contributor/caching-and-updates.md](docs/contributor/caching-and-updates.md): how the bookmarklet loads and updates, what each host and browser cache does, and where it's heading
+- [docs/contributor/security.md](docs/contributor/security.md): who can change the code a bookmarklet runs, the plans to stop them, and deploy credentials
+- [docs/contributor/stored-data.md](docs/contributor/stored-data.md): validating and migrating what we store in the browser
+- [docs/contributor/agent-workflow.md](docs/contributor/agent-workflow.md): from change to live, testing the bookmarklet in headless Chrome, and pitfalls
+- [docs/contributor/conversations/](docs/contributor/conversations/): full conversations behind bigger changes
+
 ## History
 
 The git history traces how the idea changed direction. It runs from "Better frontends" (2026-11-25) to OwnWeb and then mymonkey.
