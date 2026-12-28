@@ -67,7 +67,7 @@ export const panelStyles = `
   width: var(--size);
   height: var(--size);
   padding: 0;
-  border: 1px solid #c7c7cc;
+  border: 2px solid #c7c7cc;
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
