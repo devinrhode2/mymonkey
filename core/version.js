@@ -4,7 +4,7 @@
 // pre-push hook checks.
 
 /** Major.minor.patch, each part up to 3 digits. */
-export const VERSION = '0.3.7';
+export const VERSION = '0.3.8';
 
 /**
  * Whether version `a` is newer than `b`, comparing major, minor and patch
