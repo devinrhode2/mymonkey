@@ -51,6 +51,34 @@ export const panelStyles = `
 * { box-sizing: border-box; }
 
 /*
+  Asks people with an old bookmark to replace it. Always yellow with dark
+  text, so it looks like a warning on any site. The panel makes room below.
+*/
+.banner {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(480px, calc(100vw - 16px));
+  min-height: 56px;
+  padding: 6px 8px 6px 14px;
+  border: 2px solid #b38600;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  background: #ffd84d;
+  color: #2b2100;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.banner p { flex: 1; margin: 0; }
+.banner a { color: inherit; font-weight: 700; }
+.banner .close { color: inherit; }
+.banner:not([hidden]) ~ .panel { top: 80px; max-height: calc(100vh - 96px); }
+
+/*
   The minimized tab: a 25px circle holding the logo. Only 4px of it peeks
   out from the right edge. Hovering creeps it out over 8 seconds until
   three quarters of the circle shows; leaving tucks it back quickly.

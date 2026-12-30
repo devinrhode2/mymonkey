@@ -60,6 +60,10 @@ function source() {
   return scriptUrl.host;
 }
 
+/** The current bookmark's mark, set by loader.js. Without one it's 1, from before 0.3.9. */
+const BOOKMARK_FORMAT = 2;
+const bookmarkFormat = Number(script?.dataset['bookmark'] ?? 1);
+
 /** Pinned builds come from /v/<version>/ rather than the site root. */
 const pinned = baseUrl.pathname.includes(`/v/${VERSION}/`);
 
@@ -99,6 +103,9 @@ const versionInfo = {
   source: source(),
   latest: latestVersion,
   installUrl: installUrl(),
+  // Someone who pinned a version chose not to update. The embedded copy
+  // isn't loaded with a script tag; the panel compares its version instead.
+  oldBookmark: Boolean(script) && !pinned && bookmarkFormat < BOOKMARK_FORMAT,
 };
 
 /**
