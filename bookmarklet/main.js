@@ -164,7 +164,7 @@ function start() {
     loadInstructions,
     run: runPatch,
     autoRunLabel: 'Run it automatically each time I click the mymonkey bookmark on this site',
-    logoUrl: new URL('assets/logo.svg', baseUrl).href,
+    logoUrl: new URL('assets/logo-transparent.svg', baseUrl).href,
     version: versionInfo,
   });
   globals.__mymonkey = panel;
