@@ -12,7 +12,7 @@ The extension is the first step. The longer-term goal for mymonkey is an open-so
 
 ## Edge for Android
 
-1. [Download mymonkey 0.3.8 (.crx)](https://raw.githubusercontent.com/devinrhode2/mymonkey/abe6829e6da82382889a9ab906eba0002cd6e958/downloads/mymonkey-0.3.8-edge-android.crx) on your phone. Leave the file in Downloads.
+1. [Download mymonkey 0.3.9 (.crx)](https://raw.githubusercontent.com/devinrhode2/mymonkey/aa2763562c6a30bb1b8a64d4c4c0169436d216ab/downloads/mymonkey-0.3.9-edge-android.crx) on your phone. Leave the file in Downloads.
 2. In **Microsoft Edge Canary** for Android, go to **Settings → About Microsoft Edge**. Tap the version number repeatedly until developer options are enabled.
 3. Return to **Settings → Developer options → Extension install by CRX**. Pick the file in Downloads and review the permissions. If the CRX option is missing, update Canary. Some Edge builds only support store installs.
 4. Open a normal website and tap **Menu → Extensions → mymonkey**. Tap again to toggle the panel.
