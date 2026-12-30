@@ -10,6 +10,18 @@ mymonkey keeps data in the user's browser: the bookmarklet keeps it in each site
 
 This is version 1. It has no version field, so a bare array means version 1.
 
+The bookmarklet also keeps two backup copies (`bookmarklet/backup.js`), each the JSON text of a `PatchesBackup` (`{ version: 1, savedAt, patches }`, `PatchesBackupSchema`):
+
+| Where | Name |
+|---|---|
+| IndexedDB | database `mymonkey`, store `backups`, key `patches` |
+| Private file storage (OPFS), where the browser can write it | `mymonkey-patches.json` |
+
+- **`localStorage` is the main copy,** because auto-run reads it without waiting. Backups are written after every save, and on start when they're out of date.
+- **Restoring happens only when the key is missing.** Deleting the last patch leaves `[]`, so an empty list means "the user has none", and a missing key means "never used, or cleared". The newest backup by `savedAt` is put back.
+- **Backups share the site's origin.** They survive `localStorage.clear()`, but not clearing all of the site's data, `Clear-Site-Data: "storage"`, or Safari's 7-day rule.
+- **A new patch format needs a new backup version too,** since the backup holds the same patches.
+
 ## The rules
 
 1. **Validate strictly when reading.** Parse stored data against a schema and throw when it doesn't match. Never fall back to an empty list, drop entries that don't fit, or fill in missing fields quietly. The schemas are [valibot](https://valibot.dev) schemas in `core/stored-data.js`. A mismatch throws a `StoredDataError`, and the panel shows "Stored mymonkey script entry data is malformed", the full error behind a toggle, and a link to file a GitHub issue. The user is a developer, so they can also hand the error to their AI.

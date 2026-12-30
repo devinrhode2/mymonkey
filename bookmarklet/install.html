@@ -209,7 +209,7 @@
           </ol>
           <p>If the CRX option is missing, update Canary. Some Edge builds only support store installs.</p>
           <p>This experimental build runs when tapped. The site can read and change patches saved in its
-            local storage. Only run code you trust. Install a newer CRX manually to update.</p>
+            browser storage. Only run code you trust. Install a newer CRX manually to update.</p>
         </details>
       </section>
 
@@ -281,7 +281,8 @@
           they are on GitHub, so you can read and step through it in your browser's dev tools.
         </p>
         <p class="muted">
-          Patches are saved in that site's storage in your browser. One you mark to run automatically runs each time you
+          Patches are saved in that site's storage in your browser. mymonkey keeps backup copies there
+          and restores them if the site clears its local storage. Clearing all of the site's data removes them too. One you mark to run automatically runs each time you
           click the bookmark on that site. Some sites block bookmarklets, and patches can't run before you click.
         </p>
       </section>
