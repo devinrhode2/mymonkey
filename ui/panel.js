@@ -41,6 +41,8 @@ import { panelStyles } from './styles.js';
  *   Throws when it can't tell, like when the site blocks the request.
  * @property {string} installUrl The install page, to pick another version
  *   or how it updates.
+ * @property {boolean} oldBookmark True when the bookmark itself, not just
+ *   the code it loads, should be replaced.
  */
 
 /**
@@ -124,9 +126,10 @@ function readErrorView(e) {
  * it checks for one, it shines. Clicking it opens the version manager: what's running, whether it's
  * current, how this bookmark updates, and a link to change that.
  * @param {VersionInfo} info
+ * @param {(message: string) => void} warnOutdated Asks to install a new copy.
  * @returns {{ version: HTMLButtonElement, manager: HTMLElement }}
  */
-function versionView(info) {
+function versionView(info, warnOutdated) {
   const kind = [...(info.pinned ? ['pinned'] : []), ...(info.debug ? ['debug'] : [])];
   const labelText = [info.version, ...kind].join(' ');
   const dot = h('span', { className: 'dot', hidden: true });
@@ -226,11 +229,48 @@ function versionView(info) {
         "jsDelivr can take a while to pick up a new version. Load from GitHub instead for faster updates.";
     } else if (info.source === 'snapshot') {
       tip.textContent = 'It will update once a host loads again.';
+      // This copy can't update itself, unlike one a host serves.
+      warnOutdated(`This copy of mymonkey is ${info.version}, and ${latest} is out.`);
     } else tip.textContent = 'Your browser is fetching it in the background. Reload the page and click the bookmark again to run it.';
     tip.hidden = false;
   }
 
   return { version, manager };
+}
+
+/**
+ * A yellow warning fixed to the top center of the page, asking to install
+ * a new copy. Closing it hides it until the next time mymonkey starts.
+ * @param {string} installUrl
+ * @returns {{ banner: HTMLElement, warnOutdated: (message: string) => void }}
+ */
+function outdatedBanner(installUrl) {
+  const text = h('span');
+  const closeButton = h('button', { type: 'button', className: 'link close', textContent: '×' });
+  closeButton.setAttribute('aria-label', 'Hide this warning for now');
+  const banner = h(
+    'div',
+    { className: 'banner', hidden: true },
+    h(
+      'p',
+      {},
+      text,
+      ' ',
+      h('a', { href: installUrl, target: '_blank', rel: 'noopener noreferrer', textContent: 'Get the new version' }),
+    ),
+    closeButton,
+  );
+  banner.setAttribute('role', 'alert');
+  closeButton.addEventListener('click', () => {
+    banner.hidden = true;
+  });
+  return {
+    banner,
+    warnOutdated(message) {
+      text.textContent = message;
+      banner.hidden = false;
+    },
+  };
 }
 
 /**
@@ -465,9 +505,13 @@ export function mountPanel(options) {
   };
   setTabMessage('mymonkey');
 
-  const { version, manager } = versionView(options.version);
+  const { banner, warnOutdated } = outdatedBanner(options.version.installUrl);
+  const { version, manager } = versionView(options.version, warnOutdated);
+  if (options.version.oldBookmark) {
+    warnOutdated('Your mymonkey bookmark is out of date. Add the new one, then delete this one.');
+  }
 
-  root.append(panel, tab, version, manager);
+  root.append(banner, panel, tab, version, manager);
 
   const show = () => {
     renderList();

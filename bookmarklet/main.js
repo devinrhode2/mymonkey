@@ -18,9 +18,10 @@ import * as v from 'valibot';
 import { patchMatchesUrl } from '../core/match.js';
 import { parseMetadata } from '../core/metadata.js';
 import { runPatch } from '../core/patches.js';
+import { StoredDataError } from '../core/stored-data.js';
 import { VERSION } from '../core/version.js';
 import { mountPanel } from '../ui/panel.js';
-import { localStoragePatchStore } from './storage.js';
+import { backUp, localStoragePatchStore, mayNeedRestore, onBackupError, restoreFromBackup } from './storage.js';
 
 /**
  * @import { PatchStore } from '../core/patches.js'
@@ -58,6 +59,10 @@ function source() {
   if (scriptUrl.hostname.endsWith('.github.io')) return 'GitHub';
   return scriptUrl.host;
 }
+
+/** The current bookmark's mark, set by loader.js. Without one it's 1, from before 0.3.9. */
+const BOOKMARK_FORMAT = 2;
+const bookmarkFormat = Number(script?.dataset['bookmark'] ?? 1);
 
 /** Pinned builds come from /v/<version>/ rather than the site root. */
 const pinned = baseUrl.pathname.includes(`/v/${VERSION}/`);
@@ -98,6 +103,9 @@ const versionInfo = {
   source: source(),
   latest: latestVersion,
   installUrl: installUrl(),
+  // Someone who pinned a version chose not to update. The embedded copy
+  // isn't loaded with a script tag; the panel compares its version instead.
+  oldBookmark: Boolean(script) && !pinned && bookmarkFormat < BOOKMARK_FORMAT,
 };
 
 /**
@@ -168,13 +176,55 @@ function start() {
     version: versionInfo,
   });
   globals.__mymonkey = panel;
+  onBackupError((error) => panel.setStatus(`Your patches are saved, but backing them up failed: ${String(error)}`, 'error'));
 
-  // Nothing ran, or the patches couldn't be read: open the panel.
-  // Something failed: open it with the error. All ran: get out of the way.
-  if (!autoRun) return panel.show();
-  panel.setStatus(autoRun.message, autoRun.kind);
-  if (autoRun.kind === 'error') panel.show();
-  else panel.minimize(autoRun.message, 'ok');
+  if (mayNeedRestore()) {
+    restoreAndShow(store, panel);
+    return;
+  }
+  backUp();
+  showResult(panel, autoRun);
+}
+
+/**
+ * Nothing ran, or the patches couldn't be read: open the panel.
+ * Something failed: open it with the error. All ran: get out of the way.
+ * @param {Panel} panel
+ * @param {{ message: string, kind: StatusKind } | undefined} result
+ */
+function showResult(panel, result) {
+  if (!result) return panel.show();
+  panel.setStatus(result.message, result.kind);
+  if (result.kind === 'error') panel.show();
+  else panel.minimize(result.message, 'ok');
+}
+
+/**
+ * There's nothing in localStorage: either mymonkey is new here, or the
+ * site cleared it. Look for a backup, and if there is one, put it back
+ * and run its auto-run patches late rather than never.
+ * @param {PatchStore} store
+ * @param {Panel} panel
+ */
+async function restoreAndShow(store, panel) {
+  // Usually a few milliseconds, but don't let a stuck database hide the panel.
+  const slow = setTimeout(() => panel.show(), 1000);
+  try {
+    const count = await restoreFromBackup();
+    if (count === 0) return panel.show();
+    const autoRun = runAutoRuns(store);
+    const restored = `Restored ${countPatches(count)} from the backup, because this site's storage had been cleared.`;
+    panel.setStatus(autoRun ? `${restored}\n${autoRun.message}` : restored, autoRun?.kind ?? 'ok');
+    panel.show();
+  } catch (e) {
+    panel.setStatus(
+      `Couldn't check for a backup of your patches: ${e instanceof StoredDataError ? e.details : String(e)}`,
+      'error',
+    );
+    panel.show();
+  } finally {
+    clearTimeout(slow);
+  }
 }
 
 start();

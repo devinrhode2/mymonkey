@@ -4,6 +4,8 @@ Settled questions, newest first, so nobody reopens them by accident. Each links 
 
 | Date | Decision | Devin's words (verbatim) | More |
 |---|---|---|---|
+| 2026-12-30 | Old bookmarks get a yellow warning box at the top center of the page, linking to the new version. | "they should see a yellow warning box stuck on top center of their page prodding them to go download a new version" | [caching-and-updates.md](caching-and-updates.md#bookmarks-that-need-replacing) |
+| 2026-12-30 | Patches are backed up in IndexedDB and private file storage. `localStorage` stays the main copy, for synchronous auto-run. | "Use indexeddb and file storage apis as redundancies" | [stored-data.md](stored-data.md) |
 | 2026-12-28 | The update-check loading indicator copies T3 Code's shine (monochrome band sweeping across dimmed text), not a colorful gradient. | "Ai loading indicator should copy t3code" | `ui/styles.js`, PR #20 |
 | 2026-12-28 | Reduced-motion users still see that a check is running: the shine holds still instead of disappearing. | "Reduced motion users need to see a loading indicator when checking for updates" | PR #19 |
 | 2026-12-28 | Only a strictly newer version counts as an update. | "Yes" (to the offer to compare version numbers properly) | `isNewer` in `core/version.js`, PR #21 |

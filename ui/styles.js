@@ -51,8 +51,36 @@ export const panelStyles = `
 * { box-sizing: border-box; }
 
 /*
+  Asks people with an old bookmark to replace it. Always yellow with dark
+  text, so it looks like a warning on any site. The panel makes room below.
+*/
+.banner {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(480px, calc(100vw - 16px));
+  min-height: 56px;
+  padding: 6px 8px 6px 14px;
+  border: 2px solid #b38600;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  background: #ffd84d;
+  color: #2b2100;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.banner p { flex: 1; margin: 0; }
+.banner a { color: inherit; font-weight: 700; }
+.banner .close { color: inherit; }
+.banner:not([hidden]) ~ .panel { top: 80px; max-height: calc(100vh - 96px); }
+
+/*
   The minimized tab: a 25px circle holding the logo. Only 4px of it peeks
-  out from the right edge. Hovering creeps it out over 15 seconds until
+  out from the right edge. Hovering creeps it out over 8 seconds until
   three quarters of the circle shows; leaving tucks it back quickly.
   Clicking opens the panel. The border is the light theme's accent brown
   and the fill behind the monkey is the install page's cream, in dark mode
@@ -90,7 +118,7 @@ export const panelStyles = `
   transform: translateX(calc(var(--size) / 4));
   box-shadow: 0 3px 12px rgb(0 0 0 / 0.28);
 }
-.tab:hover, .tab:focus-visible { transition-duration: 15s, 400ms; }
+.tab:hover, .tab:focus-visible { transition-duration: 7.98s, 400ms; }
 .tab:active { transform: translateX(calc(var(--size) / 4)) scale(0.9); transition-duration: 100ms; }
 .tab.error { border-color: #b3261e; box-shadow: 0 0 0 2px rgb(179 38 30 / 0.35); }
 .logo { display: grid; place-items: center; width: 100%; height: 100%; }

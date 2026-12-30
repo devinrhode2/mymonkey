@@ -18,6 +18,16 @@ export const StoredPatchesSchema = v.array(PatchSchema);
 
 /** @typedef {v.InferOutput<typeof PatchSchema>} Patch A saved patch. */
 
+/** A backup copy of the patches, version 1. */
+export const PatchesBackupSchema = v.strictObject({
+  version: v.literal(1),
+  /** When this copy was made, so the newest of several can be picked. */
+  savedAt: v.pipe(v.string(), v.isoTimestamp()),
+  patches: StoredPatchesSchema,
+});
+
+/** @typedef {v.InferOutput<typeof PatchesBackupSchema>} PatchesBackup */
+
 const ISSUES_URL = 'https://github.com/devinrhode2/mymonkey/issues/new';
 
 /** Keep values quoted in messages short, so a link stays a sane length. */
@@ -84,12 +94,13 @@ export class StoredDataError extends Error {
 
 /**
  * Parses the stored JSON text, or throws a StoredDataError saying what's wrong.
+ * @template {v.GenericSchema} S
+ * @param {S} schema
  * @param {string} location
- * @param {string | null} stored
- * @returns {Patch[]}
+ * @param {string} stored
+ * @returns {v.InferOutput<S>}
  */
-export function parseStoredPatches(location, stored) {
-  if (stored === null) return [];
+function parseStored(schema, location, stored) {
   /** @type {unknown} */
   let json;
   try {
@@ -97,7 +108,7 @@ export function parseStoredPatches(location, stored) {
   } catch (e) {
     throw new StoredDataError(location, [`Not valid JSON: ${String(e)}`], stored);
   }
-  const result = v.safeParse(StoredPatchesSchema, json);
+  const result = v.safeParse(schema, json);
   if (result.success) return result.output;
   throw new StoredDataError(
     location,
@@ -107,4 +118,22 @@ export function parseStoredPatches(location, stored) {
     }),
     stored,
   );
+}
+
+/**
+ * @param {string} location
+ * @param {string | null} stored
+ * @returns {Patch[]}
+ */
+export function parseStoredPatches(location, stored) {
+  return stored === null ? [] : parseStored(StoredPatchesSchema, location, stored);
+}
+
+/**
+ * @param {string} location
+ * @param {string | null} stored
+ * @returns {PatchesBackup | undefined}
+ */
+export function parsePatchesBackup(location, stored) {
+  return stored === null ? undefined : parseStored(PatchesBackupSchema, location, stored);
 }

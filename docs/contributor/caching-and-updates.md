@@ -2,7 +2,7 @@
 
 How the bookmarklet gets its code, how it updates, what each cache can and can't do, and which direction we're heading. Read this before changing the loader, the hosts, the deploy, the version check or anything about caching.
 
-_Last updated 2026-12-28, at 0.3.7. The discussion behind it is in [conversations/2026-12-25-caching-hosting-updates.md](conversations/2026-12-25-caching-hosting-updates.md)._
+_Last updated 2026-12-30, at 0.3.9. The discussion behind it is in [conversations/2026-12-25-caching-hosting-updates.md](conversations/2026-12-25-caching-hosting-updates.md)._
 
 ## Rules that don't change
 
@@ -79,6 +79,15 @@ What follows from that:
   - the label grows and gets a yellow dot;
   - the manager says "X is available." with a tip that depends on how this bookmark loaded.
 
+### Bookmarks that need replacing
+
+A deploy updates the code a bookmark loads, not the bookmark itself: its loader and embedded copy only change when someone drags a new one. Since 0.3.9:
+
+- **The mark:** the loader sets `data-bookmark="2"` on the script tag. `main.js` compares it with `BOOKMARK_FORMAT`; no mark means a bookmark from before 0.3.9.
+- **The warning:** an auto-updating bookmark with an older mark gets a yellow box, top center, linking to the install page. So does an embedded copy (in a bookmark or the Edge package) once `versions.json` lists something newer.
+- **Who can't get it:** bookmarks pinned to an older version, because published files never change, and embedded copies from before 0.3.9. They only have the yellow dot.
+- **Raising it:** raise the number in `loader.js` and `main.js` together, only when old bookmarks really need replacing. It nags everyone.
+
 ### Cloudflare: built, then parked
 
 0.3.3 added everything for a Cloudflare Worker that serves `gh-pages` as static files on mymonkey's own domain:
@@ -143,10 +152,10 @@ The columns:
 | JS memory (`window.__mymonkey`) | yes | this page load, plus back/forward | yes | Used for the second click. |
 | `window.name` | yes | the tab, cleared when it moves to another site | yes | A hack; don't use. |
 | `sessionStorage` | yes | this tab, across reloads | yes | Too short-lived. |
-| `localStorage` | yes | until cleared | **yes** | About 5 MB, text only. Patches live here now. Safari deletes it after 7 days without a visit to the site; logouts often clear it. |
-| IndexedDB | no | until cleared | yes | Large, stores objects. |
+| `localStorage` | yes | until cleared | **yes** | About 5 MB, text only. The main copy of the patches lives here. Safari deletes it after 7 days without a visit to the site; logouts often clear it. |
+| IndexedDB | no | until cleared | yes | Large, stores objects. Holds a backup of the patches since 0.3.9. |
 | Cache Storage (`caches`) | no | until cleared | yes | Stores downloaded files with their headers. HTTPS sites only. |
-| Private file storage (`navigator.storage.getDirectory()`) | no | until cleared | yes | Overkill. |
+| Private file storage (`navigator.storage.getDirectory()`) | no | until cleared | yes | HTTPS sites only. Holds a second backup of the patches since 0.3.9. |
 | `navigator.storage.persist()` | — | — | — | Not a layer: asks the browser not to evict the storage above. |
 | HTTP cache | no | per server headers | no | Split per site. GitHub Pages forces 10 minutes. Only reachable through `<script src>`, which the site's CSP can block. |
 | Our iframe's storage (`localStorage`, IndexedDB, Cache Storage on our domain) | no (`postMessage`) | until cleared | **no** | Out of the site's reach, but still split per site. The site's CSP `frame-src` can block the frame. |
@@ -174,7 +183,7 @@ Patches already run through `new Function` (`core/patches.js`), and a CSP error 
 ### Code and patches need different homes
 
 - **mymonkey's code** is replaceable. If a cached copy disappears, nothing is lost. Its home is the bookmark.
-- **Patches** are the user's work. In the site's `localStorage` they can be wiped by a logout, the site's own code or Safari's 7-day rule. That's the main reason to build the iframe on our own domain.
+- **Patches** are the user's work. In the site's `localStorage` they can be wiped by a logout, the site's own code or Safari's 7-day rule. Since 0.3.9 they're backed up in IndexedDB and private file storage (see [stored-data.md](stored-data.md)), which covers `localStorage.clear()` but not a site or browser clearing everything. That's the main reason left to build the iframe on our own domain.
 
 ## Don't repeat these
 
