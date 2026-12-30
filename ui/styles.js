@@ -52,7 +52,7 @@ export const panelStyles = `
 
 /*
   The minimized tab: a 25px circle holding the logo. Only 4px of it peeks
-  out from the right edge. Hovering creeps it out over 15 seconds until
+  out from the right edge. Hovering creeps it out over 8 seconds until
   three quarters of the circle shows; leaving tucks it back quickly.
   Clicking opens the panel. The border is the light theme's accent brown
   and the fill behind the monkey is the install page's cream, in dark mode
@@ -90,7 +90,7 @@ export const panelStyles = `
   transform: translateX(calc(var(--size) / 4));
   box-shadow: 0 3px 12px rgb(0 0 0 / 0.28);
 }
-.tab:hover, .tab:focus-visible { transition-duration: 15s, 400ms; }
+.tab:hover, .tab:focus-visible { transition-duration: 7.98s, 400ms; }
 .tab:active { transform: translateX(calc(var(--size) / 4)) scale(0.9); transition-duration: 100ms; }
 .tab.error { border-color: #b3261e; box-shadow: 0 0 0 2px rgb(179 38 30 / 0.35); }
 .logo { display: grid; place-items: center; width: 100%; height: 100%; }
